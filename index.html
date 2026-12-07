@@ -18,19 +18,19 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
-    --bg: #f9f7f4;
+    --bg: #f4f5fb;
     --surface: #ffffff;
-    --border: #e4e0d8;
-    --border-strong: #c8c2b4;
-    --text: #1a1814;
-    --text-muted: #6b6560;
-    --text-hint: #9e9890;
-    --accent: #4a5e3a;
-    --accent-light: #e8eedf;
-    --accent-dark: #2e3d22;
+    --border: #dcdfef;
+    --border-strong: #b8bedb;
+    --text: #1b1e36;
+    --text-muted: #5d6386;
+    --text-hint: #959bb8;
+    --accent: #5b4ba3;
+    --accent-light: #ebe8f8;
+    --accent-dark: #1f2a5c;
     --danger: #e89090;
     --danger-light: #fceaea;
-    --info: #1a4a7a;
+    --info: #1f5fae;
     --radius: 10px;
     --radius-lg: 14px;
   }
@@ -123,19 +123,19 @@
   .day-cell.saturday-col { color: var(--info); }
 
   .day-cell.registered { background: var(--danger-light); border-color: var(--danger); color: #a33; font-weight: 700; }
-  .day-cell.confirmed { background: #e3f2d6; border-color: #7cb342; color: #33691e; font-weight: 700; }
-  .day-cell .confirm-check { position: absolute; top: 1px; right: 3px; font-size: 9px; line-height: 1; color: #33691e; font-weight: 700; }
+  .day-cell.confirmed { background: #dff2fb; border-color: #4fb0dc; color: #0f5a85; font-weight: 700; }
+  .day-cell .confirm-check { position: absolute; top: 1px; right: 3px; font-size: 9px; line-height: 1; color: #0f5a85; font-weight: 700; }
   .day-cell.pending-add { background: #fff3b0; border-color: #d4af00; color: var(--text); font-weight: 700; }
   .day-cell.pending-remove { background: #eee; border-color: #bbb; color: #999; text-decoration: line-through; }
   .day-cell.pending-remove::after { content: "取消"; position: absolute; bottom: 2px; font-size: 8px; }
-  .day-cell.next-month-day { background: #f2f0ea; }
+  .day-cell.next-month-day { background: #eceef7; }
   .day-cell.next-month-day .day-num { font-size: 11px; }
   /* 「可能日入力」モード（支障日入力ボタンを3秒長押しすると切替）で、選択した
      ＝空いている日として申請対象から外れる日を分かりやすく示す */
-  .day-cell.avail-free { background: #e3f2d6; border-color: #7cb342; color: #33691e; font-weight: 700; }
+  .day-cell.avail-free { background: #dff2fb; border-color: #4fb0dc; color: #0f5a85; font-weight: 700; }
 
   .confirm-banner { border-radius: var(--radius); padding: 5px 10px; font-size: 12.5px; font-weight: 600; margin-bottom: 8px; line-height: 1.3; }
-  .confirm-banner.ok { background: #e3f2d6; border: 1px solid #7cb342; color: #33691e; }
+  .confirm-banner.ok { background: #dff2fb; border: 1px solid #4fb0dc; color: #0f5a85; }
   .confirm-banner.pending { background: #fff7e6; border: 1px solid #e0b45a; color: #8a5a00; }
 
   .lock-banner { background: #f2e7e5; border: 1px solid #c98b83; color: #7a2e24; border-radius: var(--radius); padding: 6px 10px; font-size: 12.5px; font-weight: 600; margin-bottom: 8px; line-height: 1.35; display: flex; gap: 6px; align-items: flex-start; }
@@ -144,7 +144,7 @@
   /* 1月の画面の 1/1〜1/4：12月分（12月1日〜翌年1月4日）の締切を過ぎたら、灰色にして押せないようにする */
   .day-cell.date-locked { cursor: default; opacity: 0.55; }
   .day-cell.date-locked.date-locked-free { background: #e0e0e0; border-color: #c4c4c4; color: #888; }
-  .date-lock-note { background: #f0efed; border: 1px solid #c4c4c4; color: #555; border-radius: var(--radius); padding: 5px 10px; font-size: 12px; margin-bottom: 8px; line-height: 1.35; }
+  .date-lock-note { background: #eef0f5; border: 1px solid #c4c4c4; color: #555; border-radius: var(--radius); padding: 5px 10px; font-size: 12px; margin-bottom: 8px; line-height: 1.35; }
 
   .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: 11px; color: var(--text-muted); }
   .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 3px; vertical-align: -2px; }
@@ -238,7 +238,7 @@
     border: 1px solid var(--border-strong); background: #fff; color: var(--text-hint);
     font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; line-height: 1.4;
   }
-  .mchk-btn3.present.active { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+  .mchk-btn3.present.active { background: #1769aa; border-color: #1769aa; color: #fff; }
   .mchk-btn3.absent.active { background: #a33; border-color: #a33; color: #fff; }
   .mchk-duty-badge {
     display: inline-block; padding: 1px 8px; border-radius: var(--radius); background: #fff3b0;
@@ -318,7 +318,7 @@
   .opsel-list { display: flex; flex-direction: column; gap: 4px; }
   .opsel-row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; font-size: 16px; cursor: pointer; }
   .opsel-row input { width: 22px; height: 22px; flex-shrink: 0; }
-  .opsel-row.on { background: var(--accent-light); border-color: #c8d8b4; }
+  .opsel-row.on { background: var(--accent-light); border-color: #c3c8ea; }
   .opsel-row .no { margin-left: auto; font-size: 12px; color: var(--text-muted); }
   .opsel-row.self { opacity: .8; cursor: default; }
   /* 担当者用の「カレンダー表示」（2026年11月11日〜） */
@@ -337,8 +337,8 @@
   .op-sum-item.st-none .op-nm { font-weight: 500; color: var(--text-muted); }
   .op-sum-item.st-wait { background: #fff7e6; border-color: #e0b45a; }
   .op-sum-item.st-wait .op-st { color: #a86a00; }
-  .op-sum-item.st-done { background: #eef6e6; border-color: #9cc47a; }
-  .op-sum-item.st-done .op-st { color: #3d7a1e; }
+  .op-sum-item.st-done { background: #e8f5fc; border-color: #86c8e6; }
+  .op-sum-item.st-done .op-st { color: #0f5a85; }
   .op-sum-item .btn { padding: 6px 12px; font-size: 13px; }
   .op-sum-item .btn.opin-btn { padding: 6px 10px; background: #fff; border-color: var(--accent-dark); color: var(--accent-dark); }
   .day-cell .op-cnt { font-size: 9px; line-height: 1; margin-top: 2px; color: #a33; font-weight: 700; white-space: nowrap; }
@@ -349,8 +349,8 @@
   .op-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .op-chip { font-size: 13px; padding: 3px 9px; border-radius: 14px; border: 1px solid var(--border-strong); background: #fff; white-space: nowrap; }
   .op-chip.ng { background: var(--danger-light); border-color: var(--danger); color: #a33; font-weight: 600; }
-  .op-chip.ok { background: #eef6e6; border-color: #9cc47a; color: #2e5a14; }
-  .op-chip.none { background: #f2f0ea; color: var(--text-muted); }
+  .op-chip.ok { background: #e8f5fc; border-color: #86c8e6; color: #0f5a85; }
+  .op-chip.none { background: #eceef7; color: var(--text-muted); }
   .op-chip .op-chip-note { font-size: 10px; font-weight: 400; margin-left: 3px; }
   /* 選択の「その他」：詰員名簿（ID・ログインナンバー・氏名）の一覧（2026年11月5日〜） */
   .op-menu.op-other { max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); display: flex; flex-direction: column; flex-shrink: 1; }
@@ -364,7 +364,7 @@
   /* 各メンバーの年間設定（スマホ用。月を選ぶと、その月の全員を縦に並べる。2026年11月4日〜） */
   .opa-check { display: flex; justify-content: center; gap: 8px; margin: 2px 0 8px; flex-wrap: wrap; }
   .opa-check span { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
-  .opa-check .ok { background: #eaf7ea; color: #2e7d32; }
+  .opa-check .ok { background: #e0f1fb; color: #1769aa; }
   .opa-check .ng { background: #f3c4c4; color: #8a1f1f; }
   .opa-row { display: flex; align-items: center; gap: 6px; padding: 6px 4px; border-bottom: 1px solid var(--border); }
   .opa-row.changed { background: #fffbe0; }
@@ -385,17 +385,17 @@
   .opa-savebar .btn { padding: 10px 12px; white-space: nowrap; flex: 0 0 auto; }
   /* 担当者用の見るだけの4つの画面（割当確認・当番開始年月・年末年始当番記録・祭典日当番者記録。2026年11月9日〜） */
   .opx-status { font-size: 12px; line-height: 1.5; border-radius: var(--radius); padding: 7px 10px; margin-bottom: 8px; }
-  .opx-status.done { background: #eef6e6; color: #2e5a14; border: 1px solid #9cc47a; }
+  .opx-status.done { background: #e8f5fc; color: #0f5a85; border: 1px solid #86c8e6; }
   .opx-status.draft { background: #fff7e6; color: #8a5a00; border: 1px solid #e0b45a; }
   .opx-list { display: flex; flex-direction: column; gap: 5px; }
   /* 割当確認の1行：氏名・支障・日祝・当番を決まった幅の列に並べ、全員の「支障」「日祝」「当番」の位置をそろえる
      （日祝当番でない人は日祝の列を空ける。支障日に当たっている日付は2行目に出す。2026年11月10日〜） */
-  .opx-row { display: grid; grid-template-columns: minmax(0, 1fr) 50px 70px 70px; align-items: center; gap: 4px; border-radius: var(--radius); padding: 7px 8px 7px 10px; border: 1px solid #c8d8b4; background: var(--accent-light); }
+  .opx-row { display: grid; grid-template-columns: minmax(0, 1fr) 50px 70px 70px; align-items: center; gap: 4px; border-radius: var(--radius); padding: 7px 8px 7px 10px; border: 1px solid #c3c8ea; background: var(--accent-light); }
   .opx-row.ng { border-color: #f0b8b8; background: var(--danger-light); }
   .opx-row .opx-nm { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .opx-row .opx-un-dates { grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--danger); text-align: right; }
   .opx-b { font-size: 12px; font-weight: 700; border-radius: 4px; padding: 2px 0; white-space: nowrap; text-align: center; box-sizing: border-box; border: 1px solid transparent; }
-  .opx-b.cnt-ok { color: var(--accent-dark); background: #fff; border: 1px solid #c8d8b4; }
+  .opx-b.cnt-ok { color: var(--accent-dark); background: #fff; border: 1px solid #c3c8ea; }
   .opx-b.cnt-ng { color: #fff; background: var(--danger); }
   .opx-b.hol-ok { color: #b03a3a; background: #fceaea; border: 1px solid #f0c8c8; }
   .opx-b.hol-ng { color: #fff; background: #c0504d; }
@@ -514,10 +514,10 @@
 
       <div class="legend">
         <span><span class="sw" style="background:var(--danger-light);border:1.5px solid var(--danger)"></span>登録済み（確認待ち）</span>
-        <span><span class="sw" style="background:#e3f2d6;border:1.5px solid #7cb342"></span>確認済み（当番表作成者）</span>
+        <span><span class="sw" style="background:#dff2fb;border:1.5px solid #4fb0dc"></span>確認済み（当番表作成者）</span>
         <span><span class="sw" style="background:#fff3b0;border:1.5px solid #d4af00"></span>登録予定（未保存）</span>
         <span><span class="sw" style="background:#eee;border:1.5px solid #bbb"></span>取消予定（未保存）</span>
-        <span id="legend-avail-free" class="hidden"><span class="sw" style="background:#e3f2d6;border:1.5px solid #7cb342"></span>空いている日（申請対象外）</span>
+        <span id="legend-avail-free" class="hidden"><span class="sw" style="background:#dff2fb;border:1.5px solid #4fb0dc"></span>空いている日（申請対象外）</span>
       </div>
 
       <div class="btn-row" id="edit-btn-row">
@@ -636,7 +636,7 @@
         </table>
         <div class="legend">
           <span><span class="sw" style="background:var(--danger-light);border:1.5px solid var(--danger)"></span>登録済み（未確認）</span>
-          <span><span class="sw" style="background:#e3f2d6;border:1.5px solid #7cb342"></span>確認済み</span>
+          <span><span class="sw" style="background:#dff2fb;border:1.5px solid #4fb0dc"></span>確認済み</span>
           <span><span class="sw" style="background:#fff3b0;border:1.5px solid #d4af00"></span>登録予定（未保存）</span>
           <span><span class="sw" style="background:#eee;border:1.5px solid #bbb"></span>取消予定（未保存）</span>
         </div>
@@ -1211,7 +1211,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-11-24-1';
+const APP_FILE_VERSION = '2026-12-07-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -2961,7 +2961,7 @@ function opRenderDayDetail(byDate) {
   box.innerHTML =
     `<div class="op-day-title">${m}月${d}日（${dow}${hol}）</div>` +
     `<div class="op-day-sec" style="color:#a33">支障日の人（${ng.length}人）</div>` + chips(ng, 'ng') +
-    `<div class="op-day-sec" style="color:#2e5a14">支障日でない人（${ok.length + none.length}人）</div>` + chips(ok, 'ok') +
+    `<div class="op-day-sec" style="color:#0f5a85">支障日でない人（${ok.length + none.length}人）</div>` + chips(ok, 'ok') +
     (none.length ? `<div style="font-size:11px;color:var(--text-muted);margin:8px 0 4px">このうち、この月の支障日を1日も登録していない人（${none.length}人）</div>` + chips(none, 'none') : '');
 }
 

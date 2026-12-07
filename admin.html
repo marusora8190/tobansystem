@@ -39,22 +39,22 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root {
-    --bg: #f9f7f4;
+    --bg: #f4f5fb;
     --surface: #ffffff;
-    --border: #e4e0d8;
-    --border-strong: #c8c2b4;
-    --text: #1a1814;
-    --text-muted: #6b6560;
-    --text-hint: #9e9890;
-    --accent: #4a5e3a;
-    --accent-light: #e8eedf;
-    --accent-dark: #2e3d22;
-    --gold: #8b6914;
-    --gold-light: #f5edd6;
+    --border: #dcdfef;
+    --border-strong: #b8bedb;
+    --text: #1b1e36;
+    --text-muted: #5d6386;
+    --text-hint: #959bb8;
+    --accent: #5b4ba3;
+    --accent-light: #ebe8f8;
+    --accent-dark: #1f2a5c;
+    --gold: #6b3fa0;
+    --gold-light: #f0e8fa;
     --danger: #e89090;
     --danger-light: #fceaea;
-    --info: #1a4a7a;
-    --info-light: #e6eef7;
+    --info: #1f5fae;
+    --info-light: #e3eefb;
     --radius: 8px;
     --radius-lg: 12px;
   }
@@ -278,13 +278,13 @@
        （適用すると縦方向のstickyまで消えて、スクロール時に見出しが消える不具合になる） */
   .annual-table-1col tbody td:nth-child(2) { position: static; left: auto; }
   .annual-table-1col thead th:nth-child(2) { position: sticky; left: auto; z-index: 5; }
-  .annual-table-1col .year-group-th { background: #eef3e6; }
+  .annual-table-1col .year-group-th { background: #ebeefa; }
 
   /* 月ごとの当番回数②：メンバーを横、月を縦に並べた転置レイアウト用テーブル */
-  /* 縦の罫線の色（2026年10月24日に濃くした。それまでは --border〔#e4e0d8〕・--border-strong〔#c8c2b4〕）。
+  /* 縦の罫線の色（2026年10月24日に濃くした。それまでは --border〔#dcdfef〕・--border-strong〔#b8bedb〕）。
      このクラスは「月ごとの当番回数」「日祝当番月（複数年）」「各メンバーの年間設定」の3つの表だけで使う */
-  .mc2-table { --mc2-vline: #a59d8c; --mc2-vline-strong: #7d7563; --mc2-hline: #a59d8c; }
-  /* 横の罫線（2026年10月26日）。それまでは画面全体の表と同じ薄い色（--border〔#e4e0d8〕）で、
+  .mc2-table { --mc2-vline: #9aa1c0; --mc2-vline-strong: #6f769a; --mc2-hline: #9aa1c0; }
+  /* 横の罫線（2026年10月26日）。それまでは画面全体の表と同じ薄い色（--border〔#dcdfef〕）で、
      合計の欄の緑・ピンクの背景の上ではほとんど見えなかったため、3つの表だけ濃くする */
   .mc2-table tbody td { border-bottom-color: var(--mc2-hline); }
   .mc2-table th, .mc2-table td { border-right: 1px solid var(--mc2-vline); }
@@ -411,7 +411,7 @@
      入りきらない場合のみ折り返す。 */
   #cal-info-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 8px; }
   #cal-decide-bar { display: contents; }
-  #print-scale-hint { font-size: 12px; color: #1a1814; }
+  #print-scale-hint { font-size: 12px; color: #1b1e36; }
   /* 曜日ヘッダーの高さは必要最小限にし、当番者名のマス目（#cal-body）に
      縦の余白を最大限まわす */
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -463,7 +463,7 @@
 
   /* Alert */
   .alert { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 12px; }
-  .alert-success { background: var(--accent-light); color: var(--accent-dark); border: 1px solid #c8d8b4; }
+  .alert-success { background: var(--accent-light); color: var(--accent-dark); border: 1px solid #c3c8ea; }
   .alert-error { background: var(--danger-light); color: var(--danger); border: 1px solid #f0b8b8; }
   .alert-info { background: var(--info-light); color: var(--info); border: 1px solid #b8cfe8; }
 
@@ -471,7 +471,7 @@
   #page-system-guide .sys-diagram { display: flex; flex-direction: column; align-items: center; margin: 4px 0 20px; }
   #page-system-guide .sys-box {
     width: 100%; max-width: 560px; border-radius: var(--radius-lg); padding: 14px 20px;
-    text-align: center; border: 1.5px solid #c8d8b4; background: var(--accent-light); color: var(--accent-dark);
+    text-align: center; border: 1.5px solid #c3c8ea; background: var(--accent-light); color: var(--accent-dark);
   }
   #page-system-guide .sys-box.amber { border-color: #e0b45a; background: #fff7e6; color: #8a5a00; }
   #page-system-guide .sys-box strong { font-size: 14px; }
@@ -500,7 +500,7 @@
   #page-manual .howto-body p { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5; }
   #page-manual .howto-body ol { margin: 0 0 8px 20px; padding: 0; }
   #page-manual .howto-body ol li { font-size: 13px; color: var(--text); padding: 3px 0; line-height: 1.5; }
-  #page-manual .howto-note { background: #f5f3ee; border-left: 3px solid var(--accent); padding: 8px 10px; font-size: 12px; color: #4a4030; border-radius: 0 4px 4px 0; margin: 4px 0 8px; line-height: 1.5; }
+  #page-manual .howto-note { background: #eef0fa; border-left: 3px solid var(--accent); padding: 8px 10px; font-size: 12px; color: #2c3360; border-radius: 0 4px 4px 0; margin: 4px 0 8px; line-height: 1.5; }
   #page-manual .howto-flow li { font-size: 13px; color: var(--text); padding: 4px 0; line-height: 1.6; }
   #page-manual .howto-flow { margin: 0 0 8px 20px; padding: 0; }
   /* 設定・管理メモ（サイドバー「設　定」） */
@@ -559,7 +559,7 @@
     background: #fff; color: var(--text-hint); font-size: 13px; font-weight: 700; cursor: pointer;
     font-family: inherit; line-height: 1.4;
   }
-  #page-events .ev-btn2.present.active { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+  #page-events .ev-btn2.present.active { background: #1769aa; border-color: #1769aa; color: #fff; }
   #page-events .ev-btn2.absent.active { background: #a33; border-color: #a33; color: #fff; }
   /* スマホに表示する行事：チェックボックスを行事名のすぐ左に置き、1行事を1つの枠にまとめる。
      共通スタイル（input { width:100% }）のままだとチェックボックスが横に広がり、
@@ -573,7 +573,7 @@
   #page-events .ev-mobile-name { font-size: 13px; font-weight: 500; color: var(--text); }
   #page-events .ev-mobile-date { font-size: 12px; color: var(--text-muted); margin-left: 6px; white-space: nowrap; }
   #page-events .ev-mobile-state { margin-left: auto; flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--radius); white-space: nowrap; }
-  #page-events .ev-mobile-row.on .ev-mobile-state { background: #e3f1e4; color: #2e7d32; }
+  #page-events .ev-mobile-row.on .ev-mobile-state { background: #e0f1fb; color: #1769aa; }
   #page-events .ev-mobile-row.off { background: var(--bg); }
   #page-events .ev-mobile-ended { margin-left: 6px; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: var(--radius); background: #eee; color: var(--text-muted); white-space: nowrap; }
   #page-events .ev-mobile-remove { flex: none; padding: 3px 10px; font-size: 11px; margin-left: 4px; }
@@ -866,7 +866,7 @@
         <button id="annual2-save-btn" class="btn btn-primary btn-sm" onclick="saveAnnualPlanForYear2()">年間予定を保存</button>
         <button class="btn btn-sm" onclick="autoDistributeForYear2()">自動均等配分 ↗</button>
       </div>
-      <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;line-height:1.4">月ごとの当番回数（0=身上等／1=通常／2=通常または他の人の代わりに当番）と日祝当番の月を設定できます。各行の右端で当番人数合計・日祝当番人数合計が日数と一致しているか自動チェックします（<span style="color:#2e7d32;font-weight:600">✓一致</span> / <span style="color:#e89090;font-weight:600">×不一致</span>）。</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;line-height:1.4">月ごとの当番回数（0=身上等／1=通常／2=通常または他の人の代わりに当番）と日祝当番の月を設定できます。各行の右端で当番人数合計・日祝当番人数合計が日数と一致しているか自動チェックします（<span style="color:#1769aa;font-weight:600">✓一致</span> / <span style="color:#e89090;font-weight:600">×不一致</span>）。</div>
       <div id="annual2-msg" style="margin-bottom:2px"></div>
       <div class="annual-wrap annual-wrap-compact">
         <table class="mc2-table annual2-table">
@@ -1281,11 +1281,11 @@
             <table style="width:auto">
               <thead>
                 <tr>
-                  <th style="width:34px;color:#1a1814;font-size:13px;padding:4px 4px">月</th>
-                  <th class="chotome-th" style="color:#1a1814;font-size:12px;text-align:left;padding:4px 4px;white-space:nowrap"><span class="chotome-label" style="display:inline-block">朝づとめ</span><br><span class="chotome-subline" style="font-weight:400;font-size:10px;color:#1a1814;display:inline-block">1日<span class="chotome-tilde">〜</span>15日</span></th>
-                  <th class="chotome-th" style="color:#1a1814;font-size:12px;text-align:left;padding:4px 4px;white-space:nowrap"><span class="chotome-label" style="display:inline-block">夕づとめ</span><br><span class="chotome-subline" style="font-weight:400;font-size:10px;color:#1a1814;display:inline-block">1日<span class="chotome-tilde">〜</span>15日</span></th>
-                  <th class="chotome-th" style="color:#1a1814;font-size:12px;text-align:left;padding:4px 4px;white-space:nowrap"><span class="chotome-label" style="display:inline-block">朝づとめ</span><br><span class="chotome-subline" style="font-weight:400;font-size:10px;color:#1a1814;display:inline-block">16日<span class="chotome-tilde">〜</span>月末日</span></th>
-                  <th class="chotome-th" style="color:#1a1814;font-size:12px;text-align:left;padding:4px 4px;white-space:nowrap"><span class="chotome-label" style="display:inline-block">夕づとめ</span><br><span class="chotome-subline" style="font-weight:400;font-size:10px;color:#1a1814;display:inline-block">16日<span class="chotome-tilde">〜</span>月末日</span></th>
+                  <th style="width:34px;color:#1b1e36;font-size:13px;padding:4px 4px">月</th>
+                  <th class="chotome-th" style="color:#1b1e36;font-size:12px;text-align:left;padding:4px 4px;white-space:nowrap"><span class="chotome-label" style="display:inline-block">朝づとめ</span><br><span class="chotome-subline" style="font-weight:400;font-size:10px;color:#1b1e36;display:inline-block">1日<span class="chotome-tilde">〜</span>15日</span></th>
+                  <th class="chotome-th" style="color:#1b1e36;font-size:12px;text-align:left;padding:4px 4px;white-space:nowrap"><span class="chotome-label" style="display:inline-block">夕づとめ</span><br><span class="chotome-subline" style="font-weight:400;font-size:10px;color:#1b1e36;display:inline-block">1日<span class="chotome-tilde">〜</span>15日</span></th>
+                  <th class="chotome-th" style="color:#1b1e36;font-size:12px;text-align:left;padding:4px 4px;white-space:nowrap"><span class="chotome-label" style="display:inline-block">朝づとめ</span><br><span class="chotome-subline" style="font-weight:400;font-size:10px;color:#1b1e36;display:inline-block">16日<span class="chotome-tilde">〜</span>月末日</span></th>
+                  <th class="chotome-th" style="color:#1b1e36;font-size:12px;text-align:left;padding:4px 4px;white-space:nowrap"><span class="chotome-label" style="display:inline-block">夕づとめ</span><br><span class="chotome-subline" style="font-weight:400;font-size:10px;color:#1b1e36;display:inline-block">16日<span class="chotome-tilde">〜</span>月末日</span></th>
                 </tr>
               </thead>
               <tbody id="chotome-body"><tr><td colspan="5" style="text-align:center;color:var(--text-hint)">読み込み中...</td></tr></tbody>
@@ -2063,16 +2063,16 @@
   <div class="modal" style="background:#fff;border-radius:12px;padding:32px;width:440px;max-width:95vw;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
     <h3 style="font-size:16px;font-weight:500;margin-bottom:8px;">⚙ Supabase 接続設定</h3>
     <div class="form-group" style="margin-bottom:12px">
-      <label style="font-size:12px;color:#6b6560;font-weight:500;display:block;margin-bottom:4px">Supabase URL</label>
-      <input id="cfg-url" placeholder="https://xxxx.supabase.co" type="url" style="width:100%;border:1px solid #e4e0d8;border-radius:8px;padding:10px;font-size:13px">
+      <label style="font-size:12px;color:#5d6386;font-weight:500;display:block;margin-bottom:4px">Supabase URL</label>
+      <input id="cfg-url" placeholder="https://xxxx.supabase.co" type="url" style="width:100%;border:1px solid #dcdfef;border-radius:8px;padding:10px;font-size:13px">
     </div>
     <div class="form-group" style="margin-bottom:20px">
-      <label style="font-size:12px;color:#6b6560;font-weight:500;display:block;margin-bottom:4px">Publishable Key</label>
-      <input id="cfg-key" placeholder="sb_publishable_..." type="text" style="width:100%;border:1px solid #e4e0d8;border-radius:8px;padding:10px;font-size:13px">
+      <label style="font-size:12px;color:#5d6386;font-weight:500;display:block;margin-bottom:4px">Publishable Key</label>
+      <input id="cfg-key" placeholder="sb_publishable_..." type="text" style="width:100%;border:1px solid #dcdfef;border-radius:8px;padding:10px;font-size:13px">
     </div>
     <div id="cfg-msg" style="margin-bottom:12px"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn btn-primary" onclick="saveConfig()" style="padding:10px 20px;background:#2e3d22;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer">接続テスト & 保存</button>
+      <button class="btn btn-primary" onclick="saveConfig()" style="padding:10px 20px;background:#1f2a5c;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer">接続テスト & 保存</button>
     </div>
   </div>
 </div>
@@ -4212,7 +4212,7 @@ async function renderDutyCountRecordPage() {
     const unavailOk = hits.length === 0;
     const ok = countOk && holOk && unavailOk;
     const bg = ok ? 'var(--accent-light)' : 'var(--danger-light)';
-    const border = ok ? '#c8d8b4' : '#f0b8b8';
+    const border = ok ? '#c3c8ea' : '#f0b8b8';
     const fg = countOk ? 'var(--accent-dark)' : 'var(--danger)';
     const mark = countOk ? '✓' : '⚠';
     const holBadge = isHolMember
@@ -5118,8 +5118,8 @@ function updateAnnualTable2ValidationForYear(y) {
     const cell = document.getElementById(`annual2-row-count-${y}-${mon}`);
     if (cell) {
       cell.textContent = `${assignedCount}/${expectedDays} ${okCount ? '✓' : '×'}`;
-      cell.style.color = okCount ? '#2e7d32' : '#8a1f1f';
-      cell.style.background = okCount ? '#eaf7ea' : '#f3a6a6';
+      cell.style.color = okCount ? '#1769aa' : '#8a1f1f';
+      cell.style.background = okCount ? '#e0f1fb' : '#f3a6a6';
     }
 
     const expectedHol = sundayHolidayCountInMonth(y, mon);
@@ -5130,8 +5130,8 @@ function updateAnnualTable2ValidationForYear(y) {
     const hcell = document.getElementById(`annual2-row-hol-${y}-${mon}`);
     if (hcell) {
       hcell.textContent = `${assignedHol}/${expectedHol} ${okHol ? '✓' : '×'}`;
-      hcell.style.color = okHol ? '#2e7d32' : '#8a1f1f';
-      hcell.style.background = okHol ? '#eaf7ea' : '#f3a6a6';
+      hcell.style.color = okHol ? '#1769aa' : '#8a1f1f';
+      hcell.style.background = okHol ? '#e0f1fb' : '#f3a6a6';
     }
   }
 
@@ -5139,13 +5139,13 @@ function updateAnnualTable2ValidationForYear(y) {
   if (grandCountEl) {
     const ok = totalAssignedCount === totalExpectedDays;
     grandCountEl.textContent = `${totalAssignedCount}/${totalExpectedDays} ${ok ? '✓' : '×'}`;
-    grandCountEl.style.color = ok ? '#2e7d32' : '#8a1f1f';
+    grandCountEl.style.color = ok ? '#1769aa' : '#8a1f1f';
   }
   const grandHolEl = document.getElementById(`annual2-grand-hol-${y}`);
   if (grandHolEl) {
     const ok = totalAssignedHol === totalExpectedHol;
     grandHolEl.textContent = `${totalAssignedHol}/${totalExpectedHol} ${ok ? '✓' : '×'}`;
-    grandHolEl.style.color = ok ? '#2e7d32' : '#8a1f1f';
+    grandHolEl.style.color = ok ? '#1769aa' : '#8a1f1f';
   }
   fitAnnual2MemberWidth(true);
 }
@@ -5575,8 +5575,8 @@ function updateMc2RowValidationForYear(y) {
     const cellEl = document.getElementById(`mc2-row-${y}-${mon}`);
     if (cellEl) {
       cellEl.textContent = `${assignedCount}/${expectedDays} ${ok ? '✓' : '×'}`;
-      cellEl.style.background = ok ? '#eaf7ea' : '#f3a6a6';
-      cellEl.style.color = ok ? '#2e7d32' : '#8a1f1f';
+      cellEl.style.background = ok ? '#e0f1fb' : '#f3a6a6';
+      cellEl.style.color = ok ? '#1769aa' : '#8a1f1f';
     }
   }
   const grandEl = document.getElementById(`mc2-grand-${y}`);
@@ -5725,8 +5725,8 @@ function updateMh2RowValidationForYear(y) {
     const cellEl = document.getElementById(`mh2-row-${y}-${mon}`);
     if (cellEl) {
       cellEl.textContent = `${assignedHol}/${expectedHol} ${ok ? '✓' : '×'}`;
-      cellEl.style.background = ok ? '#eaf7ea' : '#f3a6a6';
-      cellEl.style.color = ok ? '#2e7d32' : '#8a1f1f';
+      cellEl.style.background = ok ? '#e0f1fb' : '#f3a6a6';
+      cellEl.style.color = ok ? '#1769aa' : '#8a1f1f';
     }
   }
   const grandEl = document.getElementById(`mh2-grand-${y}`);
@@ -6180,7 +6180,7 @@ async function loadUnavailable() {
     bodyHtml += `<tr>
       <td style="white-space:nowrap;width:1px;font-weight:500;text-align:left;padding-left:3px;background:var(--surface);font-size:10px"><button type="button" onclick="goToUnavailCalendarFor(${m.id}, '${mon}')" title="${m.name}さんの支障日を、カレンダーでまとめて登録する画面に移動します" style="border:none;background:none;padding:0 2px 0 0;cursor:pointer;font-size:10px;vertical-align:middle">📅</button>${m.name}</td>
       <td class="unavail-prev-duty" style="background:var(--surface)" title="${m.name}：前月の当番日">${(prevDutyDaysMap[m.id] || []).join(',')}</td>
-      <td style="width:26px;min-width:26px;max-width:26px;text-align:center;background:var(--surface);font-size:9px;color:#2e7d32;font-weight:500">${twiceCell}</td>
+      <td style="width:26px;min-width:26px;max-width:26px;text-align:center;background:var(--surface);font-size:9px;color:#1769aa;font-weight:500">${twiceCell}</td>
       <td style="width:26px;min-width:26px;max-width:26px;text-align:center;${holCellBg}"></td>`;
     
     serviceDays.forEach(sd => {
@@ -6304,7 +6304,7 @@ async function loadUnavailSummary() {
     }
     const allConfirmed = s.confirmed >= s.total;
     if (allConfirmed) {
-      return `<div style="background:#eef6e6;border:1px solid #9cc47a;border-radius:var(--radius);padding:4px 8px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap"><span style="font-weight:600">${m.name}</span><span style="display:flex;align-items:center;gap:5px"><span style="color:#3d7a1e;font-size:11px;font-weight:600">✓確認済 ${s.total}件</span><button class="btn btn-sm" style="padding:1px 7px;font-size:10px" onclick="unconfirmMemberMonth(${m.id})">取消</button></span></div>`;
+      return `<div style="background:#e8f5fc;border:1px solid #86c8e6;border-radius:var(--radius);padding:4px 8px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap"><span style="font-weight:600">${m.name}</span><span style="display:flex;align-items:center;gap:5px"><span style="color:#0f5a85;font-size:11px;font-weight:600">✓確認済 ${s.total}件</span><button class="btn btn-sm" style="padding:1px 7px;font-size:10px" onclick="unconfirmMemberMonth(${m.id})">取消</button></span></div>`;
     }
     return `<div style="background:#fff7e6;border:1px solid #e0b45a;border-radius:var(--radius);padding:4px 8px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap"><span style="font-weight:600">${m.name}</span><span style="display:flex;align-items:center;gap:5px"><span style="color:#a86a00;font-size:11px;font-weight:600">未確認 ${s.total - s.confirmed}/${s.total}件</span><button class="btn btn-sm btn-primary" style="padding:1px 7px;font-size:10px" onclick="confirmMemberMonth(${m.id})">確認</button></span></div>`;
   }).join('');
@@ -7420,22 +7420,22 @@ async function exportAllHistoryExcel() {
 /* ===================== 印刷機能 ===================== */
 const PRINT_ROOT_STYLE = `
   :root {
-    --bg:#f9f7f4;
+    --bg:#f4f5fb;
     --surface:#ffffff;
-    --border:#e4e0d8;
-    --border-strong:#c8c2b4;
-    --text:#1a1814;
-    --text-muted:#6b6560;
-    --text-hint:#9e9890;
-    --accent:#4a5e3a;
-    --accent-light:#e8eedf;
-    --accent-dark:#2e3d22;
-    --gold:#8b6914;
-    --gold-light:#f5edd6;
+    --border:#dcdfef;
+    --border-strong:#b8bedb;
+    --text:#1b1e36;
+    --text-muted:#5d6386;
+    --text-hint:#959bb8;
+    --accent:#5b4ba3;
+    --accent-light:#ebe8f8;
+    --accent-dark:#1f2a5c;
+    --gold:#6b3fa0;
+    --gold-light:#f0e8fa;
     --danger:#e89090;
     --danger-light:#fceaea;
-    --info:#1a4a7a;
-    --info-light:#e6eef7;
+    --info:#1f5fae;
+    --info-light:#e3eefb;
   }
   * { box-sizing: border-box; }
   body { font-family: 'Hiragino Kaku Gothic Pro', 'Meiryo', sans-serif; color: var(--text); margin: 0; padding: 20px; }
@@ -7448,9 +7448,9 @@ const PRINT_ROOT_STYLE = `
     font-weight: 500; 
     margin-bottom: 18px; 
   }
-  .print-date { text-align:right; font-size:10px; color:#9e9890; margin-bottom:8px; }
+  .print-date { text-align:right; font-size:10px; color:#959bb8; margin-bottom:8px; }
   table { border-collapse:collapse; width: 100%; table-layout: fixed; }
-  th, td { border:1px solid #c8c2b4; padding:6px 10px; font-size:12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  th, td { border:1px solid #b8bedb; padding:6px 10px; font-size:12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @media print {
     @page { size: B5 portrait; margin: 0; }
   }
@@ -7663,10 +7663,10 @@ function printUnavailMatrix() {
   const legendHtml = `
     <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;font-size:11px">
       <span><span style="color:var(--accent);font-weight:bold">×</span> 登録済み支障日</span>
-      <span><span style="background:#fff59d;padding:1px 6px;border-radius:3px;border:1px solid #c8c2b4">黄</span> 当番日決定済み</span>
-      <span><span style="background:#e89090;padding:1px 6px;border-radius:3px;border:1px solid #c8c2b4;color:#fff">塗りつぶし</span> 日祝当番の人</span>
-      <span><span style="background:#fceaea;padding:1px 6px;border-radius:3px;border:1px solid #c8c2b4">日祝</span> 日曜・祝日枠</span>
-      <span><span style="background:#c9c9c9;padding:1px 6px;border-radius:3px;border:1px solid #c8c2b4">灰</span> 前月当番からの中8日期間</span>
+      <span><span style="background:#fff59d;padding:1px 6px;border-radius:3px;border:1px solid #b8bedb">黄</span> 当番日決定済み</span>
+      <span><span style="background:#e89090;padding:1px 6px;border-radius:3px;border:1px solid #b8bedb;color:#fff">塗りつぶし</span> 日祝当番の人</span>
+      <span><span style="background:#fceaea;padding:1px 6px;border-radius:3px;border:1px solid #b8bedb">日祝</span> 日曜・祝日枠</span>
+      <span><span style="background:#c9c9c9;padding:1px 6px;border-radius:3px;border:1px solid #b8bedb">灰</span> 前月当番からの中8日期間</span>
     </div>
   `;
 
@@ -8384,7 +8384,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-11-24-2';
+const APP_FILE_VERSION = '2026-12-07-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
