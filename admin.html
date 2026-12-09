@@ -623,6 +623,12 @@
   #seat-adm table.seatb input { width: 100%; box-sizing: border-box; font-size: 14px; text-align: center; padding: 2px; color: #1a4fd6; font-weight: 700; }
   #seat-adm table.seatb .auto { color: #5b6b8c; font-weight: 700; }
   #seat-adm .sa-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+  #seat-adm-days table.seat, #seat-adm-days table.seatb { border-collapse: collapse; width: 100%; font-size: 13px; border: 2px solid #4a4f58; margin-top: 4px; }
+  #seat-adm-days table.seat td, #seat-adm-days table.seatb th, #seat-adm-days table.seatb td { border: 1px solid #4a4f58; text-align: center; padding: 1px 2px; white-space: nowrap; }
+  #seat-adm-days table.seat td.spl { font-weight: 900; border-right: 0; } #seat-adm-days table.seat td.sop { border-left: 0; }
+  #seat-adm-days .so { display: inline-block; width: 1.5em; height: 1.5em; line-height: calc(1.5em - 3px); border: 1.5px solid transparent; border-radius: 50%; }
+  #seat-adm-days .so.on { border-color: #1a4fd6; color: #1a4fd6; font-weight: 900; }
+  #seat-adm-days table.seatb th { background: #f5f6f8; font-size: 12px; } #seat-adm-days table.seatb td { color: #1a4fd6; font-weight: 700; }
   #seat-adm .sa-tools input { width: 3em; text-align: center; font-size: 15px; padding: 2px; }
 </style>
 </head>
@@ -1291,6 +1297,11 @@
       <div class="section-title">座（神殿奉仕着座場所控）</div>
       <div class="alert alert-info">詰員の画面（member.html）で、あいさつの欄の真ん中の無地のところを押すと開く「座」の中身です（詰員は見るだけ。その人の次の当番日に当たる表が出ます）。⑧青木手帳の「座」にも自動で写ります。<br>月と期間を選び、場所の字（南・北など）を押して〇を付け（1つの時間に1つ。もう一度押すと外れます）、時間（「朝礼後」などの字も可）・下の欄を書いて「保存する」を押してください。朝勤・夕勤の時刻は「本部お勤め時間」から、献饌は朝勤の30分前で自動です。保存はその月の分をまとめて行います。</div>
       <div class="card" style="max-width:500px"><div id="seat-adm">読み込み中...</div></div>
+      <div class="card" style="max-width:500px">
+        <div class="card-title">📝 詰員が直した日（この日だけの表）</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">その日の当番の詰員が、自分の画面の「✏ この日の表を直す」で直した日です（seat_days。上の期間の表は変わりません）。「見る」で中身を、「消す」でその日を期間の表に戻します。多くの人が同じように直していれば、上の期間の表に入れてください。</div>
+        <div id="seat-adm-days">読み込み中...</div>
+      </div>
     </div>
 
     <div id="page-chotome" class="page">
@@ -1709,13 +1720,13 @@
         <summary>📋 メモ（このアプリの仕組み）</summary>
         <div class="set-body">
           <ul class="set-ul">
-            <li>使っているデータの表：members・annual_plans・annual_roster・roster_decisions・monthly_duty_count_records・duty_count_baseline・festival_duty_counts・honbu_festivals・holidays・chotome_times・unavailable_dates・nye_duty_candidates・nye_duty_past_records・seat_tables（「座」の期間の表。2026年12月9日〜）。</li>
+            <li>使っているデータの表：members・annual_plans・annual_roster・roster_decisions・monthly_duty_count_records・duty_count_baseline・festival_duty_counts・honbu_festivals・holidays・chotome_times・unavailable_dates・nye_duty_candidates・nye_duty_past_records・seat_tables（「座」の期間の表。2026年12月9日〜）・seat_days（「座」の詰員が直した、その日だけの表。2026年12月9日〜）。</li>
             <li>schedules・obstacle_days の2つの表は0件で使っていません。影響が無いため、あえて消さずに残しています。</li>
             <li>ファイル置き場（app）には、アイコンなどの小さなファイルだけがあります。</li>
             <li>データの量は約16MB（上限500MB。2026年10月20日時点）で、十分に余裕があります。</li>
             <li>「月ごと当番回数」「日祝当番月（複数年）」「各メンバー年間設定」の3つの表（メンバー横並び表示）は、開いたときは「1年分」を表示し、1年分（12か月と年間合計）が1画面にちょうど収まる大きさに自動で合わせます。行の高さは画面の残りの高さから、名前の列の幅は画面の横幅から計算し、ウィンドウの大きさやサイドバーの表示を変えると合わせ直します。年度は縦書き、縦の罫線は濃い色です（2026年10月24日〜）。</li>
             <li>行事の出欠（2026年11月24日〜）：その行事の日に当番表で当番の人は、出欠表（管理画面・印刷・担当者のスマホの出欠確認）で「神殿当番」と出し、その行事は欠席として数えます。管理画面の集計は「欠席：○名（うち神殿当番 ○名）」、担当者のスマホの見出しは「出席者：○名　欠席者：○名」です。</li>
-            <li>「座」（神殿奉仕着座場所控。2026年12月9日〜）：左のメニュー「祭典・行事」の「座（神殿奉仕着座場所控）」で、月ごとの期間（1日・前半・後半・26日など）の着座表を直します（seat_tables。管理者だけが直せ、詰員は読むだけ）。詰員の画面（member.html・index.html）では、あいさつの欄の名前とログアウトの間の無地のところを押すと開く隠しボタンで、その人の次の当番日の表を見られます（見るだけ）。朝勤・夕勤の時刻は「本部お勤め時間」から、献饌は朝勤の30分前で自動です。⑧青木手帳の「座」にも、読み出し口 marusora-roster（?what=honbu。version 3）を通して自動で写ります。</li>
+            <li>「座」（神殿奉仕着座場所控。2026年12月9日〜）：左のメニュー「祭典・行事」の「座（神殿奉仕着座場所控）」で、月ごとの期間（1日・前半・後半・26日など）の着座表を直します（seat_tables。管理者だけが直せ、詰員は読むだけ）。詰員の画面（member.html・index.html）では、あいさつの欄の名前とログアウトの間の無地のところを押すと開く隠しボタンで、その人の次の当番日の表を見られます。その日の当番の人は「✏ この日の表を直す」で、その日だけの表を直せます（seat_days。期間の表は変わりません。書けるのはその日の当番の人と管理者だけ）。直した日は「座」の画面の下の「詰員が直した日」で見る・消すができます。朝勤・夕勤の時刻は「本部お勤め時間」から、献饌は朝勤の30分前で自動です。⑧青木手帳の「座」にも、読み出し口 marusora-roster（?what=honbu。version 3）を通して自動で写ります。</li>
             <li>操作の手順は、このページの上の「使い方ガイド」と、「神殿奉仕当番表作成システム 操作手順書（admin.html用）」を見てください。</li>
           </ul>
         </div>
@@ -7759,7 +7770,7 @@ async function showPage(name) {
   if (name === 'nye-duty') { await renderNyeDutyPage(); }
   if (name === 'nye-duty-record') { await renderNyeDutyRecordPage(); }
   if (name === 'chotome') { renderChotomeTable(); await loadFestivals(); renderFestivalList(); }
-  if (name === 'seat') { await renderSeatAdmPage(); }  // 「座」（2026-12-09〜）
+  if (name === 'seat') { await renderSeatAdmPage(); seatAdmDaysLoad(); }  // 「座」（2026-12-09〜。詰員が直した日の一覧は 2026-12-09-4〜）
   if (name === 'festival-duty') { await loadSchedules().catch(() => {}); await loadFestivalDutyCounts(); renderFestivalDutyPage(); }
   if (name === 'events') {
     if (!members.length) await loadMembers().catch(() => {});
@@ -8416,7 +8427,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-3';
+const APP_FILE_VERSION = '2026-12-09-5';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8673,6 +8684,58 @@ async function seatAdmSave() {
     seatAdm.data[seatAdm.m] = JSON.parse(JSON.stringify(list)); seatAdm.dirty = false; seatAdm.i = Math.max(0, list.indexOf(cur));
     seatAdmDraw('<span style="color:var(--accent-dark)">保存しました。</span>');
   } catch (e) { seatAdmDraw('<span style="color:#b3261e">保存できませんでした（' + seatAdmEsc(e.message || e) + '）</span>'); }
+}
+
+// 詰員が直した日（seat_days。その日の当番の詰員が member.html の「✏ この日の表を直す」で直したもの。2026-12-09〜）
+let seatAdmDays = [], seatAdmNames = {}, seatAdmView = '';
+async function seatAdmDaysLoad() {
+  const el = document.getElementById('seat-adm-days'); if (!el) return;
+  try {
+    const [d, m] = await Promise.all([
+      sbClient.from('seat_days').select('duty_date,member_id,data,updated_at').order('duty_date', { ascending: false }).range(0, 999),
+      sbClient.from('members').select('id,name'),
+    ]);
+    if (d.error) throw d.error;
+    seatAdmDays = d.data || []; seatAdmNames = {}; (m.data || []).forEach(x => { seatAdmNames[x.id] = x.name; });
+    seatAdmDaysDraw();
+  } catch (e) { el.innerHTML = '<span style="color:#b3261e">読み込めませんでした（' + seatAdmEsc(e.message || e) + '）</span>'; }
+}
+function seatAdmDaysDraw(msg) {
+  const el = document.getElementById('seat-adm-days'); if (!el) return;
+  if (!seatAdmDays.length) { el.innerHTML = '<div style="color:var(--text-hint)">まだありません。</div>' + (msg || ''); return; }
+  const WD = ['日','月','火','水','木','金','土'];
+  let h = '<table style="width:100%;font-size:14px"><tbody>' + seatAdmDays.map(r => {
+    const [y, mo, da] = r.duty_date.split('-').map(Number), w = WD[new Date(y, mo - 1, da).getDay()];
+    const up = r.updated_at ? new Date(r.updated_at) : null;
+    return `<tr><td style="white-space:nowrap">${y}/${mo}/${da}(${w})</td><td>${seatAdmEsc(seatAdmNames[r.member_id] || '')}</td><td style="font-size:12px;color:var(--text-muted);white-space:nowrap">${up ? `${up.getMonth() + 1}/${up.getDate()} ${String(up.getHours()).padStart(2, '0')}:${String(up.getMinutes()).padStart(2, '0')}` : ''}</td>` +
+      `<td style="white-space:nowrap"><button class="btn" style="padding:3px 10px" onclick="seatAdmDayView('${r.duty_date}')">見る</button> <button class="btn" style="padding:3px 10px;color:#b3261e" onclick="seatAdmDayDel('${r.duty_date}')">消す</button></td></tr>`;
+  }).join('') + '</tbody></table>';
+  const v = seatAdmDays.find(r => r.duty_date === seatAdmView);
+  if (v) h += seatAdmDayHtml(v);
+  el.innerHTML = h + (msg ? `<div style="margin-top:8px">${msg}</div>` : '');
+}
+function seatAdmDayView(day) { seatAdmView = seatAdmView === day ? '' : day; seatAdmDaysDraw(); }
+function seatAdmDayHtml(r) {
+  const data = r.data || {}, b = data.bot || {};
+  const body = Array.from({ length: 15 }, (_, k) => {
+    const row = (data.rows || [])[k] || { t: '', c: '' };
+    return `<tr><td style="color:#1a4fd6;font-weight:700">${seatAdmEsc(row.t || '：')}</td>` + SEAT_PLACES_ADM.map((pl, pi) =>
+      `<td class="spl">${pl[0]}</td><td class="sop"><span class="so${row.c === pi + '-0' ? ' on' : ''}">${pl[1]}</span>・<span class="so${row.c === pi + '-1' ? ' on' : ''}">${pl[2]}</span></td>`).join('') + '</tr>';
+  }).join('');
+  return `<div class="seat-adm-view" style="margin-top:10px"><div style="font-weight:700;margin-bottom:4px">${r.duty_date.replace(/-/g, '/')} の表（${seatAdmEsc(seatAdmNames[r.member_id] || '')}さんが直したもの）</div>
+    <table class="seat"><tbody>${body}</tbody></table>
+    <table class="seatb"><tbody><tr><th>朝勤の場所</th><td>${seatAdmEsc(b.asaP)}</td><th>夕勤の場所</th><td>${seatAdmEsc(b.yuP)}</td></tr>
+      <tr><th>撤饌</th><td>${seatAdmEsc(b.tes)}</td><th>お掃除</th><td>${seatAdmEsc(b.sou)}</td></tr>
+      <tr><th>朝のお掃除</th><td>${seatAdmEsc(b.asaso)}</td><th></th><td></td></tr></tbody></table></div>`;
+}
+async function seatAdmDayDel(day) {
+  if (!confirm(`${day.replace(/-/g, '/')} の「この日だけの表」を消して、期間の表に戻しますか？`)) return;
+  try {
+    const { error } = await sbClient.from('seat_days').delete().eq('duty_date', day);
+    if (error) throw error;
+    seatAdmDays = seatAdmDays.filter(r => r.duty_date !== day); if (seatAdmView === day) seatAdmView = '';
+    seatAdmDaysDraw('<span style="color:var(--accent-dark)">消しました（期間の表に戻りました）。</span>');
+  } catch (e) { seatAdmDaysDraw('<span style="color:#b3261e">消せませんでした（' + seatAdmEsc(e.message || e) + '）</span>'); }
 }
 
 </script>
