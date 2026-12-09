@@ -469,7 +469,7 @@
   /* 四角の上と下は、表の横罫線をそのまま使う（2026-12-09-23）。上下にはみ出させて、マスの線のところで切る */
   #seat-bg table.seat:not(.ed) td.sop { overflow: hidden; }
   #seat-bg table.seat:not(.ed) .so { border-top: 0; border-bottom: 0; line-height: 1.45em; }
-  #seat-bg table.seat:not(.ed) .so.on { border-radius: 0; padding: 40px 0; margin: -40px 0; }
+  #seat-bg table.seat:not(.ed) .so.on { border-radius: 0; border-color: transparent; padding: 40px 0; margin: -40px 0; }  /* 青い線はなし、水色の塗りだけ（2026-12-09-24） */
   #seat-bg table.seat tr.semp td.spl, #seat-bg table.seat tr.semp td.sop, #seat-bg table.seat tr.semp .sd, #seat-bg table.seat tr.semp .so, #seat-bg table.seat tr.semp .nc { color: transparent; }
   #seat-bg table.seatb { margin-top: 6px; }
   #seat-bg table.seatb th { font-weight: 700; padding: 3px 2px; font-size: 12px; background: #f5f6f8; }
@@ -1283,7 +1283,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-23';
+const APP_FILE_VERSION = '2026-12-09-24';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
