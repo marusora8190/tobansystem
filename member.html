@@ -1259,7 +1259,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-2';
+const APP_FILE_VERSION = '2026-12-09-3';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4013,7 +4013,7 @@ function renderSeat() {
       <tr><th>撤饌</th><td colspan="2">${e(b.tes)}</td><th>お掃除</th><td colspan="2">${e(b.sou)}</td></tr>
       <tr><th>朝のお掃除</th><td colspan="2">${e(b.asaso)}</td><th>献饌</th><td colspan="2">${e(ken)}</td></tr>
     </tbody></table>
-    <div class="seat-btns"><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button><button type="button" onclick="closeSeat()">閉じる</button></div>`;
+    <div class="seat-btns"><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button></div>`;  // 「閉じる」は右上の1つだけ（2026-12-09-3）
   box.innerHTML = h;
 }
 </script>
