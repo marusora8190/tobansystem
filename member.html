@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-30';
+const APP_FILE_VERSION = '2026-12-09-31';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -1835,8 +1835,14 @@ async function fetchRosterForRange(dayList) {
   return map;
 }
 
+// 月送り（◀▶）を続けて押すと、前の月の読み込みが後から終わって表の中身だけ
+// 前の月に戻ることがあった（見出しは1月なのに中身は12月など）。
+// 呼ぶたびに番号を振り、いちばん新しい呼び出し以外の結果は捨てる（2026-12-09-31）。
+let _rosterRenderSeq = 0;
 async function renderRosterCalendar() {
-  const dayList = getCalendarDayList(rosterYear, rosterMonth);
+  const mySeq = ++_rosterRenderSeq;
+  const rYear = rosterYear, rMonth = rosterMonth;
+  const dayList = getCalendarDayList(rYear, rMonth);
   document.getElementById('roster-month-label').textContent = getMonthLabel(rosterYear, rosterMonth);
   document.getElementById('roster-month-sub-note').textContent = getMonthSubNote(rosterYear, rosterMonth);
   const dowRow = document.getElementById('roster-dow-row');
@@ -1845,7 +1851,9 @@ async function renderRosterCalendar() {
   const loadingEl = document.getElementById('roster-loading');
   loadingEl.textContent = '読み込み中...';
   await loadRosterDecisions();
+  if (mySeq !== _rosterRenderSeq) return;
   const [rosterMap] = await Promise.all([fetchRosterForRange(dayList), loadMyDutyRankMap()]);
+  if (mySeq !== _rosterRenderSeq) return; // もっと新しい月の表示が始まっている
   loadingEl.textContent = '';
 
   const first = dayList[0];
@@ -1858,7 +1866,7 @@ async function renderRosterCalendar() {
     const dateStr = `${day.y}-${pad2(day.m)}-${pad2(day.d)}`;
     const dow = (firstDay + idx) % 7;
     const isHol = !!holidays[dateStr];
-    const isNextMonth = day.m !== rosterMonth;
+    const isNextMonth = day.m !== rMonth;
     const entry = rosterMap[dateStr];
     // 当番表作成者がこの日を含む月・年末年始シーズンを「決定」するまでは、
     // 割り当てが決まっていても当番者名を一切表示しない（変更の可能性があるため）。
