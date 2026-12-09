@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-27';
+const APP_FILE_VERSION = '2026-12-09-28';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3981,6 +3981,13 @@ function seatTime(v) {
   const h = Number(m[1]), mi = Number(m[2]); if (h > 23 || mi > 59) return '';
   return h + ':' + pad2(mi);
 }
+// 朝のお掃除（2026-12-09-28。利用者の希望。⑧と同じ）：朝勤の2時間前。ただし朝勤が5:45のときは3:30
+function seatAsaso(asa) {
+  const t = seatTime(asa); if (!t) return '';
+  if (t === '5:45') return '3:30';
+  const [h, mi] = t.split(':').map(Number); let x = h * 60 + mi - 120; if (x < 0) x += 1440;
+  return Math.floor(x / 60) + ':' + pad2(x % 60);
+}
 function seatPm24(v) { const t = seatTime(v); if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h >= 1 && h < 12 ? h + 12 : h) + ':' + pad2(m); }
 // その日に当たる期間（1日だけの期間が先、なければ前半・後半）
 // ⑧と同じ参考の表（2026-12-09-27。利用者の希望）：その日の記録が無いとき、同じ月・同じ期間のいちばん新しい記録を出す。
@@ -4062,7 +4069,6 @@ function renderSeat(msg) {
     `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})</div>` +  // 「○○さんの当番日」は 2026-12-09-21 で外した（利用者の希望）
     `${(ed || rec) ? `<span class="seat-tag">${ed ? '直しています' : 'この日だけの表'}</span>` : ''}</div>`;  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
   if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
-  if (!ed) h += seatInfoHtml(seatCur, (p.bot || {}).asaso);
   let body = '';
   for (let r = 0; r < 15; r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' }, t = String(row.t || '').trim();
@@ -4079,6 +4085,8 @@ function renderSeat(msg) {
   const yu = (c && seatPm24(d <= 15 ? c.pm_first : c.pm_second)) || b.yu || '';
   let ken = b.ken || '';
   if (c && seatTime(asa)) { const [hh, mm] = seatTime(asa).split(':').map(Number); let x = hh * 60 + mm - 30; if (x < 0) x += 1440; ken = Math.floor(x / 60) + ':' + pad2(x % 60); }
+  const aso = (c && seatAsaso(asa)) || b.asaso || '';
+  if (!ed) h += seatInfoHtml(seatCur, aso);  // 油量は朝のお掃除の時刻から
   const e = v => opEsc(v || '');
   const bf = k => ed ? `<input type="text" class="stb" value="${e(b[k])}" oninput="seatSetB('${k}',this.value)">` : e(b[k]);
   h += `<table class="seat${ed ? ' ed' : ''}"><thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
@@ -4086,11 +4094,11 @@ function renderSeat(msg) {
     <table class="seatb${ed ? ' ed' : ''}"><tbody>
       <tr><th>朝　勤</th><td>${e(asa)}</td><td>${bf('asaP')}</td><th>夕　勤</th><td>${e(yu)}</td><td>${bf('yuP')}</td></tr>
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${bf('asaso')}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
     </tbody></table>`;
   if (ed) {
     h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button></div>
-      <div class="seat-note">場所は「南」「北」などの字を押すと〇が付きます（1つの時間に1つ。もう一度押すと外れます）。時間（「朝礼後」などの字も可）・下の欄も書けます。直した表はこの日だけのもので、ほかの日の表は変わりません。朝勤・夕勤・献饌の時刻は自動です。</div>`;
+      <div class="seat-note">場所は「南」「北」などの字を押すと〇が付きます（1つの時間に1つ。もう一度押すと外れます）。時間（「朝礼後」などの字も可）・下の欄も書けます。直した表はこの日だけのもので、ほかの日の表は変わりません。朝勤・夕勤・献饌・朝のお掃除の時刻は自動です。</div>`;
   } else {
     h += `<div class="seat-btns"><button type="button" onclick="seatToggleOnly()">${seatOnlyOn ? '全部の場所を表示' : '〇の場所だけ表示'}</button><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button>${canEdit ? '<button type="button" onclick="seatStartEdit()">✏ この日の表を直す</button>' : ''}</div>` +
       (canEdit && rec ? '<div class="seat-btns"><button type="button" class="del" onclick="seatResetDay()">期間の表に戻す</button></div>' : '') +
