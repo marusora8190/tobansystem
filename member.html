@@ -444,6 +444,10 @@
   #seat-bg .seat-nav .seat-nsp { flex: 0 0 auto; width: 58px; }
   #seat-bg .seat-date { font-size: 15px; font-weight: 700; color: #222; text-align: center; white-space: nowrap; }
   #seat-bg .seat-date small { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+  #seat-bg .seat-info { display: flex; justify-content: flex-end; gap: 12px; margin: -2px 4px 6px; flex-wrap: wrap; }
+  #seat-bg .seat-info .si { white-space: nowrap; color: #1a4fd6; font-weight: 700; font-size: 13px; }
+  #seat-bg .seat-info .si .k { color: #222; font-weight: 400; font-size: 12.5px; }
+  #seat-bg .seat-info .si b { font-size: 16px; font-weight: 900; }
   #seat-bg .seat-msg { text-align: center; color: var(--text-muted); padding: 24px 0; font-size: 14px; }
   #seat-bg table.seat, #seat-bg table.seatb { border-collapse: collapse; width: 100%; font-size: 13px; border: 2px solid #4a4f58; }
   #seat-bg table.seat th, #seat-bg table.seat td, #seat-bg table.seatb th, #seat-bg table.seatb td { border: 1px solid #4a4f58; text-align: center; white-space: nowrap; color: #222; }
@@ -1274,7 +1278,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-17';
+const APP_FILE_VERSION = '2026-12-09-18';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3942,7 +3946,33 @@ let seatTables = null, seatCho = {}, seatMyDays = [], seatCur = '', seatShowEmpt
 // その日の表（seat_days。その日の当番の詰員が「✏ この日の表を直す」で直したもの。期間の表 seat_tables は変えない。2026-12-09-4〜）
 let seatDayRec = {}, seatEdit = false, seatDraft = null;
 let seatOnlyOn = false;
-let seatFirst = '';  // 開いたときの日（「◀ 戻る」はここまで。2026-12-09-12）  // 「〇の場所だけ表示」（〇の無い場所の字を見えなくする。2026-12-09-7）
+let seatFirst = '';
+// 青木年朗さんだけ、日付の下に「油量○○mℓ　お下り○○:○○　○日○·○」を出す（2026-12-09-18。利用者の希望）。
+// 元は⑧青木手帳の「他」（使用油量の係数・おさがり時刻の表）で、⑧が開くたび・直すたびに marusora-push で app_settings の key＝seat_extra に送る。
+// app_settings の seat_extra は青木さんがログインしたときだけ読める（member_select_seat_extra_aoki）
+let seatExtra = null;
+const SEAT_EXTRA_NAME = '青木年朗';
+const SEAT_ROT = ['よ','1·2','3·4','5·6','7·8','9·10','11·12'];
+function seatIsExtraMember() { return !!currentMember && String(currentMember.name || '').replace(/[\s　]/g, '') === SEAT_EXTRA_NAME; }
+function seatDaysIn(y, m) { return new Date(y, m, 0).getDate(); }
+function seatInfoHtml(day, asaso) {
+  if (!seatExtra) return '';
+  const [y, m, d] = day.split('-').map(Number), out = [];
+  const t = seatTime(asaso), coef = Number(seatExtra.oil_coef);
+  if (t && coef > 0) { const [h, mi] = t.split(':').map(Number); if (h < 12) out.push(`<span class="si"><span class="k">油量</span><b>${Math.round((h * 60 + mi + 1440 - (23 * 60 + 30)) / 60 * coef)}</b>mℓ</span>`); }
+  const osa = (Array.isArray(seatExtra.osagari) ? seatExtra.osagari : []).filter(r => {
+    if (Number(r.m) !== m) return false;
+    const tt = String(r.d || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[~～ー－-]/g, '〜'), n = tt.match(/\d+/g);
+    if (!n) return false;
+    const a = Number(n[0]), b = Number(n[n.length > 1 && tt.includes('〜') ? 1 : 0]);
+    return d >= a && d <= b;
+  }).map(r => r.t).filter(Boolean);
+  if (osa.length) out.push(`<span class="si"><span class="k">お下り</span><b>${[...new Set(osa)].map(opEsc).join('・')}</b></span>`);
+  const col = d >= 26 ? seatDaysIn(y, m) : (m === 1 ? seatDaysIn(y - 1, 12) : seatDaysIn(y, m - 1));
+  const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
+  const i = days.indexOf(d); if (i >= 0) out.push(`<span class="si"><span class="k">${d}日</span><b>${SEAT_ROT[i % 7]}</b></span>`);
+  return out.length ? `<div class="seat-info">${out.join('')}</div>` : '';
+}  // 開いたときの日（「◀ 戻る」はここまで。2026-12-09-12）  // 「〇の場所だけ表示」（〇の無い場所の字を見えなくする。2026-12-09-7）
 function seatYmd(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 function seatTime(v) {
   const t = String(v || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[：]/g, ':').trim();
@@ -3988,6 +4018,10 @@ async function openSeat() {
     seatMyDays = (r.data || []).map(x => x.duty_date).filter(d => d && isRosterDateViewable(d, td)).sort();
     seatCur = seatMyDays.find(d => d >= td) || seatMyDays[seatMyDays.length - 1] || td;
     seatFirst = seatCur;  // 開いたときの日。これより前（過去の当番日）へは戻らない（2026-12-09-12）
+    seatExtra = null;
+    if (seatIsExtraMember()) {
+      try { const ex = await sbClient.from('app_settings').select('value').eq('key', 'seat_extra').maybeSingle(); if (ex.data && ex.data.value) seatExtra = JSON.parse(ex.data.value); } catch (e) { seatExtra = null; }
+    }
     seatDayRec = {};
     if (seatMyDays.length) {
       const sd = await sbClient.from('seat_days').select('duty_date,data').in('duty_date', seatMyDays);
@@ -4030,6 +4064,7 @@ function renderSeat(msg) {
     `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})<small>${mine ? opEsc(currentMember.name) + 'さんの当番日' : '当番日ではありません'}${rec && !ed ? '・この日だけの表' : ''}${ed ? '・直しています' : ''}</small></div>` +
     `<button type="button" onclick="seatMove(1)"${hasNext && !ed ? '' : ' disabled'}>次 ▶</button></div>`;
   if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
+  if (!ed) h += seatInfoHtml(seatCur, (p.bot || {}).asaso);
   let body = '';
   for (let r = 0; r < 15; r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' }, t = String(row.t || '').trim();
