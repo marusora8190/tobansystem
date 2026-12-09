@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-34';
+const APP_FILE_VERSION = '2026-12-09-35';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4047,6 +4047,9 @@ async function openSeat() {
     seatExtra = null;
     if (seatIsExtraMember()) {
       try { const ex = await sbClient.from('app_settings').select('value').eq('key', 'seat_extra').maybeSingle(); if (ex.data && ex.data.value) seatExtra = JSON.parse(ex.data.value); } catch (e) { seatExtra = null; }
+    } else {
+      // 青木さん以外は「お下り」と「○日 ○下り目」だけ（油量は出さない。2026-12-09-35。利用者の希望）。お下りは seat_osagari（member_select_seat_osagari。⑧が marusora-push で送る）
+      try { const ex = await sbClient.from('app_settings').select('value').eq('key', 'seat_osagari').maybeSingle(); seatExtra = (ex.data && ex.data.value) ? JSON.parse(ex.data.value) : {}; } catch (e) { seatExtra = {}; }
     }
     seatDayRec = {};
     if (seatMyDays.length) {
