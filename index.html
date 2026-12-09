@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-28';
+const APP_FILE_VERSION = '2026-12-09-29';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3981,11 +3981,10 @@ function seatTime(v) {
   const h = Number(m[1]), mi = Number(m[2]); if (h > 23 || mi > 59) return '';
   return h + ':' + pad2(mi);
 }
-// 朝のお掃除（2026-12-09-28。利用者の希望。⑧と同じ）：朝勤の2時間前。ただし朝勤が5:45のときは3:30
+// 朝のお掃除（2026-12-09-29。利用者の希望。⑧と同じ）：朝勤の2時間前を、30分きざみの早い方にそろえる（6:45→4:30、6:15→4:00、5:45→3:30、5:15→3:00、7:00→5:00）
 function seatAsaso(asa) {
   const t = seatTime(asa); if (!t) return '';
-  if (t === '5:45') return '3:30';
-  const [h, mi] = t.split(':').map(Number); let x = h * 60 + mi - 120; if (x < 0) x += 1440;
+  const [h, mi] = t.split(':').map(Number); let x = h * 60 + mi - 120; if (x < 0) x += 1440; x -= x % 30;
   return Math.floor(x / 60) + ':' + pad2(x % 60);
 }
 function seatPm24(v) { const t = seatTime(v); if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h >= 1 && h < 12 ? h + 12 : h) + ':' + pad2(m); }
