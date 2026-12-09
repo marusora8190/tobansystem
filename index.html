@@ -464,7 +464,8 @@
   #seat-bg table.seatb { margin-top: 6px; }
   #seat-bg table.seatb th { font-weight: 700; padding: 3px 2px; font-size: 12px; background: #f5f6f8; }
   #seat-bg table.seatb td { padding: 3px 2px; color: #1a4fd6; font-weight: 700; font-variant-numeric: tabular-nums; }
-  #seat-bg .seat-btns { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  #seat-bg .seat-btns { display: flex; justify-content: center; gap: 6px 8px; margin-top: 10px; flex-wrap: wrap; }
+  #seat-bg table.seat td.pnon, #seat-bg table.seat td.pnon .so, #seat-bg table.seat td.pnon .sd { color: transparent; }
   #seat-bg .seat-btns button { border: 1px dashed #b9c0cc; background: #fff; border-radius: 8px; padding: 6px 12px; color: var(--accent-dark); font-size: 13px; }
   @media (max-width: 360px) { #seat-bg table.seat { font-size: 12px; } #seat-bg table.seat th { font-size: 10.5px; } }
   /* 「✏ この日の表を直す」（その日の当番の人だけ。2026-12-09-4〜） */
@@ -1272,7 +1273,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-6';
+const APP_FILE_VERSION = '2026-12-09-8';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3939,6 +3940,7 @@ const SEAT_WD = ['日','月','火','水','木','金','土'];
 let seatTables = null, seatCho = {}, seatMyDays = [], seatCur = '', seatShowEmpty = false;
 // その日の表（seat_days。その日の当番の詰員が「✏ この日の表を直す」で直したもの。期間の表 seat_tables は変えない。2026-12-09-4〜）
 let seatDayRec = {}, seatEdit = false, seatDraft = null;
+let seatOnlyOn = false;  // 「〇の場所だけ表示」（〇の無い場所の字を見えなくする。2026-12-09-7）
 function seatYmd(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 function seatTime(v) {
   const t = String(v || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[：]/g, ':').trim();
@@ -3966,7 +3968,7 @@ async function openSeat() {
   document.body.classList.add('op-menu-open');
   const box = document.getElementById('seat-body');
   box.innerHTML = '<div class="seat-msg">読み込み中…</div>';
-  seatShowEmpty = false;
+  seatShowEmpty = false; seatOnlyOn = false;
   try {
     await loadRosterDecisions();  // 決定された月を新しく読み直す（開いたまま決定された場合のため）
     seatEdit = false; seatDraft = null;
@@ -4007,6 +4009,7 @@ function seatMove(n) {
   renderSeat();
 }
 function seatToggleEmpty() { seatShowEmpty = !seatShowEmpty; renderSeat(); }
+function seatToggleOnly() { seatOnlyOn = !seatOnlyOn; renderSeat(); }
 function renderSeat(msg) {
   const box = document.getElementById('seat-body'); if (!box || !seatCur) return;
   const [y, m, d] = seatCur.split('-').map(Number), dt = new Date(y, m - 1, d);
@@ -4028,7 +4031,7 @@ function renderSeat(msg) {
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatSetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
     body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) =>
-      `<td class="spl">${pl[0]}</td><td class="sop">${so(pi, 0, pl[1])}<span class="sd">・</span>${so(pi, 1, pl[2])}</td>`).join('') + '</tr>';
+      `<td class="spl${(!ed && seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td class="sop${(!ed && seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${so(pi, 0, pl[1])}<span class="sd">・</span>${so(pi, 1, pl[2])}</td>`).join('') + '</tr>';
   }
   const b = p.bot || {}, c = seatCho[m];
   const asa = (c && seatTime(d <= 15 ? c.am_first : c.am_second)) || b.asa || '';
@@ -4048,7 +4051,7 @@ function renderSeat(msg) {
     h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button></div>
       <div class="seat-note">場所は「南」「北」などの字を押すと〇が付きます（1つの時間に1つ。もう一度押すと外れます）。時間（「朝礼後」などの字も可）・下の欄も書けます。直した表はこの日だけのもので、ほかの日の表は変わりません。朝勤・夕勤・献饌の時刻は自動です。</div>`;
   } else {
-    h += `<div class="seat-btns"><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button>${mine ? '<button type="button" onclick="seatStartEdit()">✏ この日の表を直す</button>' : ''}</div>` +
+    h += `<div class="seat-btns"><button type="button" onclick="seatToggleOnly()">${seatOnlyOn ? '全部の場所を表示' : '〇の場所だけ表示'}</button><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button>${mine ? '<button type="button" onclick="seatStartEdit()">✏ この日の表を直す</button>' : ''}</div>` +
       (mine && rec ? '<div class="seat-btns"><button type="button" class="del" onclick="seatResetDay()">期間の表に戻す</button></div>' : '');
   }
   h += `<div class="seat-msg2">${msg || ''}</div>`;
