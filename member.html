@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-29';
+const APP_FILE_VERSION = '2026-12-09-30';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4066,7 +4066,7 @@ function renderSeat(msg) {
   // 「◀ 戻る」「次 ▶」は 2026-12-09-20 で外した（利用者の希望。開いたときの日の表だけを出す）
   let h = `<div class="seat-nav">` +
     `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})</div>` +  // 「○○さんの当番日」は 2026-12-09-21 で外した（利用者の希望）
-    `${(ed || rec) ? `<span class="seat-tag">${ed ? '直しています' : 'この日だけの表'}</span>` : ''}</div>`;  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
+    `${ed ? '<span class="seat-tag">直しています</span>' : ''}</div>`;  // 「この日だけの表」の字は 2026-12-09-30 で外した（利用者の希望）  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
   if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
   let body = '';
   for (let r = 0; r < 15; r++) {
@@ -4128,7 +4128,7 @@ async function seatSave() {
     const { error } = await sbClient.from('seat_days').upsert({ duty_date: seatCur, member_id: currentMember.id, data, updated_at: new Date().toISOString() }, { onConflict: 'duty_date' });
     if (error) throw error;
     seatDayRec[seatCur] = data; seatEdit = false; seatDraft = null;
-    renderSeat('<span style="color:var(--accent-dark)">保存しました ✓（この日だけの表）</span>');
+    renderSeat('<span style="color:var(--accent-dark)">保存しました ✓</span>');
   } catch (e) {
     renderSeat('<span class="msg-error">保存できませんでした。電波を確かめて、もう一度「保存する」を押してください。</span>');
   }

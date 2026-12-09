@@ -8458,7 +8458,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-22';
+const APP_FILE_VERSION = '2026-12-09-23';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8766,7 +8766,7 @@ function seatDayDraw(msg) {
   let h = `<div class="seat-pick"><input type="date" value="${day}" onchange="seatDayGo(this.value)"><button type="button" onclick="seatDayGo(seatDayYmd(new Date()))">今日</button></div>
     <div class="seat-h">神殿奉仕着座場所控</div>
     <div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD_ADM[dt.getDay()]})</div>
-    <div class="seat-tag">${who.name ? `当番：${seatAdmEsc(who.name)}さん` : '当番の人はまだいません'}${ed ? '　直しています' : rec ? '　この日だけの表' : ''}</div>`;
+    <div class="seat-tag">${who.name ? `当番：${seatAdmEsc(who.name)}さん` : '当番の人はまだいません'}${ed ? '　直しています' : ''}</div>`;
   if (!p) { el.innerHTML = h + '<div class="seat-msg">この日に当たるひな形の表がありません。</div>'; return; }
   let body = '';
   for (let r = 0; r < 15; r++) {
@@ -8827,7 +8827,7 @@ async function seatDaySave() {
     const { error } = await sbClient.from('seat_days').upsert({ duty_date: day, member_id: who.id, data, updated_at: new Date().toISOString() }, { onConflict: 'duty_date' });
     if (error) throw error;
     seatDay.rec[day] = data; seatDay.edit = false; seatDay.draft = null;
-    seatDayDraw('<span style="color:var(--accent-dark)">保存しました ✓（この日だけの表）</span>');
+    seatDayDraw('<span style="color:var(--accent-dark)">保存しました ✓</span>');
     seatAdmDaysLoad();
   } catch (e) { seatDayDraw('<span style="color:#b3261e">保存できませんでした（' + seatAdmEsc(e.message || e) + '）</span>'); }
 }
