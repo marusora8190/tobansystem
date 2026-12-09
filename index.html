@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-31';
+const APP_FILE_VERSION = '2026-12-09-32';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3963,6 +3963,12 @@ const SEAT_EXTRA_NAME = '青木年朗';
 const SEAT_ROT = ['よ','1·2','3·4','5·6','7·8','9·10','11·12'];
 function seatIsExtraMember() { return !!currentMember && String(currentMember.name || '').replace(/[\s　]/g, '') === SEAT_EXTRA_NAME; }
 function seatDaysIn(y, m) { return new Date(y, m, 0).getDate(); }
+// 「1·2」を「一下り目、二下り目」のように出す（2026-12-09-32。利用者の希望。⑧と同じ。「よ」はそのまま）
+function seatRotLong(v) {
+  const K = ['','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+  const n = String(v).split('·').map(Number);
+  return (n.length === 2 && n.every(x => x >= 1 && x <= 12)) ? n.map(x => K[x] + '下り目').join('、') : v;
+}
 function seatInfoHtml(day, asaso) {
   if (!seatExtra) return '';
   const [y, m, d] = day.split('-').map(Number), out = [];
@@ -3978,7 +3984,7 @@ function seatInfoHtml(day, asaso) {
   if (osa.length) out.push(`<span class="si"><span class="k">お下り</span><b>${[...new Set(osa)].map(opEsc).join('・')}</b></span>`);
   const col = d >= 26 ? seatDaysIn(y, m) : (m === 1 ? seatDaysIn(y - 1, 12) : seatDaysIn(y, m - 1));
   const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
-  const i = days.indexOf(d); if (i >= 0) out.push(`<span class="si"><span class="k">${d}日</span><b>${SEAT_ROT[i % 7]}</b></span>`);
+  const i = days.indexOf(d); if (i >= 0) out.push(`<span class="si"><span class="k">${d}日</span><b>${seatRotLong(SEAT_ROT[i % 7])}</b></span>`);
   return out.length ? `<div class="seat-info">${out.join('')}</div>` : '';
 }  // 開いたときの日（「◀ 戻る」はここまで。2026-12-09-12）  // 「〇の場所だけ表示」（〇の無い場所の字を見えなくする。2026-12-09-7）
 function seatYmd(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
