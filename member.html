@@ -445,10 +445,10 @@
   #seat-bg .seat-date small { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
   #seat-bg .seat-tag { flex: 1 0 100%; text-align: center; font-size: 12px; color: var(--text-muted); }
   @media (max-width: 360px) { #seat-bg .seat-date { font-size: 14px; } #seat-bg .seat-date small { font-size: 11px; margin-left: 5px; } }
-  #seat-bg .seat-info { display: flex; justify-content: flex-end; gap: 12px; margin: -2px 4px 6px; flex-wrap: wrap; }
-  #seat-bg .seat-info .si { white-space: nowrap; color: #1a4fd6; font-weight: 700; font-size: 13px; }
-  #seat-bg .seat-info .si .k { color: #222; font-weight: 400; font-size: 12.5px; }
-  #seat-bg .seat-info .si b { font-size: 16px; font-weight: 900; }
+  #seat-bg .seat-info { --sf: 1; display: flex; justify-content: flex-end; gap: calc(12px * var(--sf)); margin: -2px 4px 6px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }  /* 1行に収める（入りきらないときは seatFitInfo で字を小さくする。2026-12-09-34。利用者の希望） */
+  #seat-bg .seat-info .si { white-space: nowrap; color: #1a4fd6; font-weight: 700; font-size: calc(13px * var(--sf)); }
+  #seat-bg .seat-info .si .k { color: #222; font-weight: 400; font-size: calc(12.5px * var(--sf)); }
+  #seat-bg .seat-info .si b { font-size: calc(16px * var(--sf)); font-weight: 900; }
   #seat-bg .seat-msg { text-align: center; color: var(--text-muted); padding: 24px 0; font-size: 14px; }
   #seat-bg table.seat, #seat-bg table.seatb { border-collapse: collapse; width: 100%; font-size: 13px; border: 2px solid #4a4f58; }
   #seat-bg table.seat th, #seat-bg table.seat td, #seat-bg table.seatb th, #seat-bg table.seatb td { border: 1px solid #4a4f58; text-align: center; white-space: nowrap; color: #222; }
@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-33';
+const APP_FILE_VERSION = '2026-12-09-34';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4120,6 +4120,15 @@ function renderSeat(msg) {
   }
   h += `<div class="seat-msg2">${msg || ''}</div>`;
   box.innerHTML = h;
+  seatFitInfo(box);
+}
+// 油量・お下り・○日の行を1行に収める：はみ出すときは字を少しずつ小さくする（2026-12-09-34）
+function seatFitInfo(box) {
+  const el = box.querySelector('.seat-info'); if (!el) return;
+  let sf = 1; el.style.setProperty('--sf', sf);
+  el.style.justifyContent = 'flex-start';  // 右に寄せたままだと、はみ出した分を測れないので、測る間だけ左に寄せる
+  while (el.scrollWidth > el.clientWidth + 1 && sf > 0.55) { sf = Math.round((sf - 0.04) * 100) / 100; el.style.setProperty('--sf', sf); }
+  el.style.justifyContent = '';
 }
 // 「✏ この日の表を直す」（その日の当番の人だけ。2026-12-09-4〜。直したものは seat_days にその日の分だけ入る）
 function seatStartEdit() {
