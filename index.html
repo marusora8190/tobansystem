@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-37';
+const APP_FILE_VERSION = '2026-12-09-38';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3985,7 +3985,7 @@ function seatInfoHtml(day, asaso) {
   if (osa.length) out.push(`<span class="si"><span class="k">お下り</span><b>${[...new Set(osa)].map(opEsc).join('・')}</b></span>`);
   const col = d >= 26 ? seatDaysIn(y, m) : (m === 1 ? seatDaysIn(y - 1, 12) : seatDaysIn(y, m - 1));
   const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
-  const i = days.indexOf(d); if (i >= 0) out.push(`<span class="si"><b>${seatRotLong(SEAT_ROT[i % 7])}</b></span>`);  // 前の「○日」は 2026-12-09-37 で外した（利用者の希望）
+  const i = days.indexOf(d); if (i >= 0) out.push(`<span class="si"><span class="k">まなび</span><b>${seatRotLong(SEAT_ROT[i % 7])}</b></span>`);  // 前は「○日」。2026-12-09-38 で「まなび」に（利用者の希望）
   return out.length ? `<div class="seat-info">${out.join('')}</div>` : '';
 }  // 開いたときの日（「◀ 戻る」はここまで。2026-12-09-12）  // 「〇の場所だけ表示」（〇の無い場所の字を見えなくする。2026-12-09-7）
 function seatYmd(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
