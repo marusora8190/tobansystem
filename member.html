@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-26';
+const APP_FILE_VERSION = '2026-12-09-27';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3983,6 +3983,12 @@ function seatTime(v) {
 }
 function seatPm24(v) { const t = seatTime(v); if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h >= 1 && h < 12 ? h + 12 : h) + ':' + pad2(m); }
 // その日に当たる期間（1日だけの期間が先、なければ前半・後半）
+// ⑧と同じ参考の表（2026-12-09-27。利用者の希望）：その日の記録が無いとき、同じ月・同じ期間のいちばん新しい記録を出す。
+// ⑧が seat_extra の seat_ref に入れて送ってくる（marusora-push version 2）。seat_extra が読めるのは青木さんだけなので、ほかの人は今までどおり期間の表
+function seatRefFor(m, i) {
+  const r = i >= 0 && seatExtra && seatExtra.seat_ref && seatExtra.seat_ref[m + '-' + i];
+  return (r && r.data && Array.isArray(r.data.rows)) ? r.data : null;
+}
 function seatFind(list, d) {
   let i = list.findIndex(p => p.f === p.t && p.f === d);
   if (i < 0) i = list.findIndex(p => p.f !== p.t && d >= p.f && d <= p.t);
@@ -4045,7 +4051,7 @@ function renderSeat(msg) {
   const [y, m, d] = seatCur.split('-').map(Number), dt = new Date(y, m - 1, d);
   const list = (seatTables && seatTables[m]) || [], i = seatFind(list, d), per = i >= 0 ? list[i] : null;
   const rec = seatDayRec[seatCur], ed = seatEdit && seatDraft;
-  const p = ed ? seatDraft : (rec || per);
+  const p = ed ? seatDraft : (rec || seatRefFor(m, i) || per);  // 記録が無い日は、⑧と同じ参考の表（青木さんだけ。2026-12-09-27）
   const mine = seatMyDays.includes(seatCur);
   // 直せるのは、その日（当番の当日）と、その日が過ぎてから自分の次の当番日が決定されるまで（2026-12-09-13。利用者の希望。前もっては直せない）。
   // データベースでも、今日より先の日は書けないように守っている（seat_days の member_write_own_seat_days）。管理者は admin.html で制限なし
@@ -4096,7 +4102,7 @@ function renderSeat(msg) {
 // 「✏ この日の表を直す」（その日の当番の人だけ。2026-12-09-4〜。直したものは seat_days にその日の分だけ入る）
 function seatStartEdit() {
   const [, m, d] = seatCur.split('-').map(Number), list = (seatTables && seatTables[m]) || [], i = seatFind(list, d);
-  const src = seatDayRec[seatCur] || (i >= 0 ? list[i] : { rows: [], bot: {} });
+  const src = seatDayRec[seatCur] || seatRefFor(m, i) || (i >= 0 ? list[i] : { rows: [], bot: {} });
   seatDraft = JSON.parse(JSON.stringify({ rows: src.rows || [], bot: src.bot || {} }));
   seatDraft.rows = Array.from({ length: 15 }, (_, r) => seatDraft.rows[r] || { t: '', c: '' });
   seatEdit = true; renderSeat();
