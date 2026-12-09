@@ -628,6 +628,8 @@
   #seat-adm-days table.seat td.spl { font-weight: 900; border-right: 0; } #seat-adm-days table.seat td.sop { border-left: 0; }
   #seat-adm-days .so { display: inline-block; width: 1.5em; height: 1.5em; line-height: calc(1.5em - 3px); border: 1.5px solid transparent; border-radius: 3px; }
   #seat-adm-days .so.on { border-color: #1a4fd6; color: #1a4fd6; font-weight: 900; background: #bfe6fa; }
+  #seat-adm-days table.seat td.sop { overflow: hidden; } #seat-adm-days .so { border-top: 0; border-bottom: 0; line-height: 1.5em; }  /* 四角の上下は表の横罫線を使う（2026-12-09-15） */
+  #seat-adm-days .so.on { border-radius: 0; padding: 40px 0; margin: -40px 0; }
   #seat-adm-days table.seatb th { background: #f5f6f8; font-size: 12px; } #seat-adm-days table.seatb td { color: #1a4fd6; font-weight: 700; }
   #seat-adm .sa-tools input { width: 3em; text-align: center; font-size: 15px; padding: 2px; }
 </style>
@@ -8427,7 +8429,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-14';
+const APP_FILE_VERSION = '2026-12-09-15';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
