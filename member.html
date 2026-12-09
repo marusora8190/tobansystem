@@ -434,7 +434,7 @@
      詰員は見るだけ（中身は admin.html の「座」で直す。⑧青木手帳の「座」の期間の表と同じもの）
      ============================================= */
   .member-badge .seat-hot { flex: 1 1 auto; align-self: stretch; min-height: 44px; margin: 0 6px; -webkit-tap-highlight-color: transparent; cursor: default; }
-  #seat-bg { padding: calc(40px + env(safe-area-inset-top, 0px)) 0 32px; }  /* 全体を少し下げる（2026-12-09-15。それまでは上10px） */
+  #seat-bg { padding: calc(90px + env(safe-area-inset-top, 0px)) 0 40px; }  /* 全体を下げる（2026-12-09-16。-15 は上40px、それまでは上10px） */
   #seat-bg .seat-box { background: #fff; border-radius: var(--radius-lg); padding: 10px 6px 12px; width: calc(100% - 12px); max-width: 430px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); flex-shrink: 0; position: relative; }
   #seat-bg .seat-x { position: absolute; right: 8px; top: 6px; border: 1px solid var(--border-strong); background: #fff; border-radius: 8px; padding: 3px 10px; font-size: 13px; color: var(--accent-dark); }
   #seat-bg .seat-h { text-align: center; font-size: 18px; font-weight: 700; letter-spacing: .15em; margin: 4px 0 6px; text-decoration: underline; text-underline-offset: 4px; color: #222; }
@@ -1274,7 +1274,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-15';
+const APP_FILE_VERSION = '2026-12-09-16';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
