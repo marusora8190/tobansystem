@@ -441,10 +441,9 @@
   #seat-bg .seat-nav { display: flex; justify-content: space-between; align-items: center; gap: 4px 6px; margin: 0 2px 6px; flex-wrap: wrap; }
   #seat-bg .seat-nav button { flex: 0 0 auto; border: 1px solid var(--border-strong); background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13px; color: var(--accent-dark); }
   #seat-bg .seat-nav button:disabled { opacity: .35; }
-  #seat-bg .seat-nav .seat-nsp { flex: 0 0 auto; width: 58px; }
   #seat-bg .seat-date { order: -1; flex: 1 0 100%; font-size: 15px; font-weight: 700; color: #222; text-align: center; }  /* 日付と「○○さんの当番日」を横に並べる。前・次のボタンはその下の行（2026-12-09-19） */
   #seat-bg .seat-date small { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
-  #seat-bg .seat-tag { font-size: 12px; color: var(--text-muted); }
+  #seat-bg .seat-tag { flex: 1 0 100%; text-align: center; font-size: 12px; color: var(--text-muted); }
   @media (max-width: 360px) { #seat-bg .seat-date { font-size: 14px; } #seat-bg .seat-date small { font-size: 11px; margin-left: 5px; } }
   #seat-bg .seat-info { display: flex; justify-content: flex-end; gap: 12px; margin: -2px 4px 6px; flex-wrap: wrap; }
   #seat-bg .seat-info .si { white-space: nowrap; color: #1a4fd6; font-weight: 700; font-size: 13px; }
@@ -1280,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-19';
+const APP_FILE_VERSION = '2026-12-09-20';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3940,7 +3939,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // その日の当番の人は「✏ この日の表を直す」でその日だけの表を直せる（seat_days。その日の表があればそれを出す。2026-12-09-4〜）。
 // 開くと、ログインした人の次の当番日（今日か今日より後でいちばん近い日）の期間の表を出す。当番日は、当番表が「決定」された月（と今日より前の日）だけ
 // （isRosterDateViewable。カレンダーと同じ）。次の当番日がまだ決定されていないときは、いちばん近い過去の当番日を出したままにする（2026-12-09-2）。
-// 「次 ▶」で自分の次の当番日へ、「◀ 戻る」で開いたときの日まで戻る。過去の当番日へは戻らない（2026-12-09-12〜。決定されていない日は出さない）。
+// 開いたときの日の表だけを出す（「◀ 前」は 2026-12-09-12、「次 ▶」「◀ 戻る」は 2026-12-09-20 で外した。利用者の希望）。
 // 朝勤・夕勤の時刻はその日の月の chotome_times（1日〜15日は前半、16日〜は後半。夕勤は24時間の書き方）、献饌は朝勤の30分前。
 const SEAT_PLACES = [['東','南','北'], ['西','南','北'], ['南','東','西'], ['北','東','西']];
 const SEAT_WD = ['日','月','火','水','木','金','土'];
@@ -3948,7 +3947,6 @@ let seatTables = null, seatCho = {}, seatMyDays = [], seatCur = '', seatShowEmpt
 // その日の表（seat_days。その日の当番の詰員が「✏ この日の表を直す」で直したもの。期間の表 seat_tables は変えない。2026-12-09-4〜）
 let seatDayRec = {}, seatEdit = false, seatDraft = null;
 let seatOnlyOn = false;
-let seatFirst = '';
 // 青木年朗さんだけ、日付の下に「油量○○mℓ　お下り○○:○○　○日○·○」を出す（2026-12-09-18。利用者の希望）。
 // 元は⑧青木手帳の「他」（使用油量の係数・おさがり時刻の表）で、⑧が開くたび・直すたびに marusora-push で app_settings の key＝seat_extra に送る。
 // app_settings の seat_extra は青木さんがログインしたときだけ読める（member_select_seat_extra_aoki）
@@ -4019,7 +4017,6 @@ async function openSeat() {
     const td = seatYmd(new Date());
     seatMyDays = (r.data || []).map(x => x.duty_date).filter(d => d && isRosterDateViewable(d, td)).sort();
     seatCur = seatMyDays.find(d => d >= td) || seatMyDays[seatMyDays.length - 1] || td;
-    seatFirst = seatCur;  // 開いたときの日。これより前（過去の当番日）へは戻らない（2026-12-09-12）
     seatExtra = null;
     if (seatIsExtraMember()) {
       try { const ex = await sbClient.from('app_settings').select('value').eq('key', 'seat_extra').maybeSingle(); if (ex.data && ex.data.value) seatExtra = JSON.parse(ex.data.value); } catch (e) { seatExtra = null; }
@@ -4041,12 +4038,6 @@ function closeSeat() {
   document.getElementById('seat-bg').classList.add('hidden');
   opMenuLockUpdate();
 }
-function seatMove(n) {
-  const list = n < 0 ? seatMyDays.filter(d => d < seatCur && d >= seatFirst) : seatMyDays.filter(d => d > seatCur);
-  if (!list.length) return;
-  seatCur = n < 0 ? list[list.length - 1] : list[0];
-  renderSeat();
-}
 function seatToggleEmpty() { seatShowEmpty = !seatShowEmpty; renderSeat(); }
 function seatToggleOnly() { seatOnlyOn = !seatOnlyOn; renderSeat(); }
 function renderSeat(msg) {
@@ -4060,12 +4051,10 @@ function renderSeat(msg) {
   // データベースでも、今日より先の日は書けないように守っている（seat_days の member_write_own_seat_days）。管理者は admin.html で制限なし
   const tdy = seatYmd(new Date());
   const canEdit = mine && (seatCur === tdy || (seatCur < tdy && !seatMyDays.some(x => x > seatCur)));
-  // 過去の当番日の表は出さない（2026-12-09-12。利用者の希望）：「◀ 戻る」は「次 ▶」で進んだときだけ出し、開いたときの日までしか戻らない
-  const hasPrev = seatCur > seatFirst && seatMyDays.some(x => x < seatCur && x >= seatFirst), hasNext = seatMyDays.some(x => x > seatCur);
-  let h = `<div class="seat-nav">${hasPrev && !ed ? '<button type="button" onclick="seatMove(-1)">◀ 戻る</button>' : '<span class="seat-nsp"></span>'}` +
+  // 「◀ 戻る」「次 ▶」は 2026-12-09-20 で外した（利用者の希望。開いたときの日の表だけを出す）
+  let h = `<div class="seat-nav">` +
     `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})<small>${mine ? opEsc(currentMember.name) + 'さんの当番日' : '当番日ではありません'}</small></div>` +
-    `<span class="seat-tag">${ed ? '直しています' : rec ? 'この日だけの表' : ''}</span>` +
-    `<button type="button" onclick="seatMove(1)"${hasNext && !ed ? '' : ' disabled'}>次 ▶</button></div>`;  // 「この日だけの表」「直しています」は前・次の間（2026-12-09-19）
+    `${(ed || rec) ? `<span class="seat-tag">${ed ? '直しています' : 'この日だけの表'}</span>` : ''}</div>`;  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
   if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
   if (!ed) h += seatInfoHtml(seatCur, (p.bot || {}).asaso);
   let body = '';
