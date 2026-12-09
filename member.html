@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-20';
+const APP_FILE_VERSION = '2026-12-09-21';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4053,7 +4053,7 @@ function renderSeat(msg) {
   const canEdit = mine && (seatCur === tdy || (seatCur < tdy && !seatMyDays.some(x => x > seatCur)));
   // 「◀ 戻る」「次 ▶」は 2026-12-09-20 で外した（利用者の希望。開いたときの日の表だけを出す）
   let h = `<div class="seat-nav">` +
-    `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})<small>${mine ? opEsc(currentMember.name) + 'さんの当番日' : '当番日ではありません'}</small></div>` +
+    `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})</div>` +  // 「○○さんの当番日」は 2026-12-09-21 で外した（利用者の希望）
     `${(ed || rec) ? `<span class="seat-tag">${ed ? '直しています' : 'この日だけの表'}</span>` : ''}</div>`;  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
   if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
   if (!ed) h += seatInfoHtml(seatCur, (p.bot || {}).asaso);
