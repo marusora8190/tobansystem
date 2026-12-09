@@ -429,6 +429,44 @@
   .opx-fest-h span { font-size: 12px; color: var(--text-muted); }
   .opx-tot { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
   .opx-tot > b { flex: 0 0 auto; min-width: 2.8em; font-size: 15px; padding-top: 3px; }
+  /* =============================================
+     「座」（神殿奉仕着座場所控。2026-12-09〜）：あいさつの欄の真ん中の無地のところを押すと開く隠しボタン。
+     詰員は見るだけ（中身は admin.html の「座」で直す。⑧青木手帳の「座」の期間の表と同じもの）
+     ============================================= */
+  .member-badge .seat-hot { flex: 1 1 auto; align-self: stretch; min-height: 44px; margin: 0 6px; -webkit-tap-highlight-color: transparent; cursor: default; }
+  #seat-bg { padding: 10px 0 24px; }
+  #seat-bg .seat-box { background: #fff; border-radius: var(--radius-lg); padding: 10px 6px 12px; width: calc(100% - 12px); max-width: 430px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); flex-shrink: 0; position: relative; }
+  #seat-bg .seat-x { position: absolute; right: 8px; top: 6px; border: 1px solid var(--border-strong); background: #fff; border-radius: 8px; padding: 3px 10px; font-size: 13px; color: var(--accent-dark); }
+  #seat-bg .seat-h { text-align: center; font-size: 18px; font-weight: 700; letter-spacing: .15em; margin: 4px 0 6px; text-decoration: underline; text-underline-offset: 4px; color: #222; }
+  #seat-bg .seat-nav { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 0 2px 6px; }
+  #seat-bg .seat-nav button { flex: 0 0 auto; border: 1px solid var(--border-strong); background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13px; color: var(--accent-dark); }
+  #seat-bg .seat-nav button:disabled { opacity: .35; }
+  #seat-bg .seat-date { font-size: 15px; font-weight: 700; color: #222; text-align: center; white-space: nowrap; }
+  #seat-bg .seat-date small { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+  #seat-bg .seat-msg { text-align: center; color: var(--text-muted); padding: 24px 0; font-size: 14px; }
+  #seat-bg table.seat, #seat-bg table.seatb { border-collapse: collapse; width: 100%; font-size: 13px; border: 2px solid #4a4f58; }
+  #seat-bg table.seat th, #seat-bg table.seat td, #seat-bg table.seatb th, #seat-bg table.seatb td { border: 1px solid #4a4f58; text-align: center; white-space: nowrap; color: #222; }
+  #seat-bg table.seat th { font-weight: 700; padding: 2px 0; font-size: 11.5px; letter-spacing: -.5px; }
+  #seat-bg table.seat th.sbig { letter-spacing: .15em; }
+  #seat-bg table.seat th.sdg { position: relative; width: 3.4em; min-width: 3.4em; height: 2.6em; background: linear-gradient(to top right, transparent calc(50% - .6px), #4a4f58 50%, transparent calc(50% + .6px)); }
+  #seat-bg table.seat th.sdg .a { position: absolute; right: 3px; top: 1px; font-size: 10px; }
+  #seat-bg table.seat th.sdg .b { position: absolute; left: 3px; bottom: 1px; font-size: 10px; }
+  #seat-bg table.seat td { padding: 1px 0; line-height: 1.5; }
+  #seat-bg table.seat td.stm { font-variant-numeric: tabular-nums; color: #1a4fd6; font-weight: 700; line-height: 1.25; }
+  #seat-bg table.seat td.stm .nc { color: var(--text-muted); font-weight: 400; }
+  #seat-bg table.seat td.stm .tx { display: inline-block; line-height: 1.15; font-size: .8em; letter-spacing: -.03em; }
+  #seat-bg table.seat td.stm .tx.l { font-size: calc(.8em - 2.7px); }
+  #seat-bg table.seat td.spl { font-weight: 900; border-right: 0; padding: 1px 0 1px 2px; }
+  #seat-bg table.seat td.sop { border-left: 0; padding-right: 1px; }
+  #seat-bg table.seat .so { display: inline-block; width: 1.45em; height: 1.45em; line-height: calc(1.45em - 3px); border: 1.5px solid transparent; border-radius: 50%; text-align: center; }
+  #seat-bg table.seat .so.on { border-color: #1a4fd6; color: #1a4fd6; font-weight: 900; }
+  #seat-bg table.seat tr.semp td.spl, #seat-bg table.seat tr.semp td.sop, #seat-bg table.seat tr.semp .sd, #seat-bg table.seat tr.semp .so, #seat-bg table.seat tr.semp .nc { color: transparent; }
+  #seat-bg table.seatb { margin-top: 6px; }
+  #seat-bg table.seatb th { font-weight: 700; padding: 3px 2px; font-size: 12px; background: #f5f6f8; }
+  #seat-bg table.seatb td { padding: 3px 2px; color: #1a4fd6; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #seat-bg .seat-btns { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  #seat-bg .seat-btns button { border: 1px dashed #b9c0cc; background: #fff; border-radius: 8px; padding: 6px 12px; color: var(--accent-dark); font-size: 13px; }
+  @media (max-width: 360px) { #seat-bg table.seat { font-size: 12px; } #seat-bg table.seat th { font-size: 10.5px; } }
 </style>
 </head>
 <body>
@@ -471,6 +509,7 @@
         <div class="name" id="badge-name"></div>
         <div class="dept" id="badge-dept"></div>
       </div>
+      <div class="seat-hot" onclick="openSeat()"></div>
       <div style="display:flex;flex-direction:column;align-items:stretch;gap:4px">
         <button class="logout-link" onclick="doLogout()">🚪 ログアウト</button>
         <button class="logout-link" id="member-update-btn" onclick="memberHardUpdateReload()" title="ページを最新の状態に読み込み直します" style="background:#d32f2f;border-color:#d32f2f;color:#fff;font-weight:700;justify-content:center">Update</button>
@@ -828,6 +867,15 @@
   <div id="duty-rank-toast" class="duty-rank-toast"></div>
 
   <!-- 現場確認の担当者専用：題名「支障日申請」を押すと出る選択 -->
+  <!-- 「座」（神殿奉仕着座場所控）：あいさつの欄の真ん中の無地のところを押すと開く（隠しボタン。見るだけ。2026-12-09〜） -->
+  <div id="seat-bg" class="op-menu-bg hidden" onclick="if(event.target===this)closeSeat()">
+    <div class="seat-box">
+      <button type="button" class="seat-x" onclick="closeSeat()">閉じる</button>
+      <div class="seat-h">神殿奉仕着座場所控</div>
+      <div id="seat-body"></div>
+    </div>
+  </div>
+
   <div id="op-menu-bg" class="op-menu-bg hidden" onclick="if(event.target===this)closeOpMenu()">
     <div class="op-menu">
       <div class="op-menu-title">現場確認の担当者用</div>
@@ -1211,7 +1259,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-07-1';
+const APP_FILE_VERSION = '2026-12-09-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3864,6 +3912,107 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!auto) warmLoginMember();
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') warmLoginMember(); });
+
+// ===== 「座」（神殿奉仕着座場所控。2026-12-09〜） =====
+// あいさつの欄の真ん中の無地のところ（.seat-hot）を押すと開く隠しボタン。詰員は見るだけ。
+// 中身は seat_tables（月ごとの期間の表。admin.html の「座」で直す。⑧青木手帳も marusora-roster でこれを写す）。
+// 開くと、ログインした人の次の当番日（今日か今日より後でいちばん近い日。無ければ今日）の期間の表を出す。「◀ 前」「次 ▶」で自分の前・次の当番日へ。
+// 朝勤・夕勤の時刻はその日の月の chotome_times（1日〜15日は前半、16日〜は後半。夕勤は24時間の書き方）、献饌は朝勤の30分前。
+const SEAT_PLACES = [['東','南','北'], ['西','南','北'], ['南','東','西'], ['北','東','西']];
+const SEAT_WD = ['日','月','火','水','木','金','土'];
+let seatTables = null, seatCho = {}, seatMyDays = [], seatCur = '', seatShowEmpty = false;
+function seatYmd(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+function seatTime(v) {
+  const t = String(v || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[：]/g, ':').trim();
+  let m = t.match(/^(\d{1,2}):(\d{2})$/) || t.match(/^(\d{1,2})(\d{2})$/);
+  if (!m) return '';
+  const h = Number(m[1]), mi = Number(m[2]); if (h > 23 || mi > 59) return '';
+  return h + ':' + pad2(mi);
+}
+function seatPm24(v) { const t = seatTime(v); if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h >= 1 && h < 12 ? h + 12 : h) + ':' + pad2(m); }
+// その日に当たる期間（1日だけの期間が先、なければ前半・後半）
+function seatFind(list, d) {
+  let i = list.findIndex(p => p.f === p.t && p.f === d);
+  if (i < 0) i = list.findIndex(p => p.f !== p.t && d >= p.f && d <= p.t);
+  return i;
+}
+function seatTxLines(t) {
+  const a = [...String(t)]; if (a.length <= 3) return opEsc(t);
+  const out = [opEsc(a.slice(0, 2).join(''))];
+  for (let i = 2; i < a.length; i += 3) out.push(opEsc(a.slice(i, i + 3).join('')));
+  return out.join('<br>');
+}
+async function openSeat() {
+  if (!currentMember) return;
+  document.getElementById('seat-bg').classList.remove('hidden');
+  document.body.classList.add('op-menu-open');
+  const box = document.getElementById('seat-body');
+  box.innerHTML = '<div class="seat-msg">読み込み中…</div>';
+  seatShowEmpty = false;
+  try {
+    const [t, c, r] = await Promise.all([
+      sbClient.from('seat_tables').select('month,periods'),
+      sbClient.from('chotome_times').select('month,am_first,pm_first,am_second,pm_second'),
+      sbClient.from('annual_roster').select('duty_date').eq('member_id', currentMember.id).order('duty_date'),
+    ]);
+    if (t.error) throw t.error;
+    if (c.error) throw c.error;
+    if (r.error) throw r.error;
+    seatTables = {}; (t.data || []).forEach(x => { seatTables[x.month] = Array.isArray(x.periods) ? x.periods : []; });
+    seatCho = {}; (c.data || []).forEach(x => { seatCho[x.month] = x; });
+    seatMyDays = (r.data || []).map(x => x.duty_date).filter(Boolean).sort();
+    const td = seatYmd(new Date());
+    seatCur = seatMyDays.find(d => d >= td) || td;
+    renderSeat();
+  } catch (e) {
+    box.innerHTML = '<div class="seat-msg">読み込めませんでした。電波を確かめて、もう一度開いてください。</div>';
+  }
+}
+function closeSeat() {
+  document.getElementById('seat-bg').classList.add('hidden');
+  opMenuLockUpdate();
+}
+function seatMove(n) {
+  const list = n < 0 ? seatMyDays.filter(d => d < seatCur) : seatMyDays.filter(d => d > seatCur);
+  if (!list.length) return;
+  seatCur = n < 0 ? list[list.length - 1] : list[0];
+  renderSeat();
+}
+function seatToggleEmpty() { seatShowEmpty = !seatShowEmpty; renderSeat(); }
+function renderSeat() {
+  const box = document.getElementById('seat-body'); if (!box || !seatCur) return;
+  const [y, m, d] = seatCur.split('-').map(Number), dt = new Date(y, m - 1, d);
+  const list = (seatTables && seatTables[m]) || [], i = seatFind(list, d), p = i >= 0 ? list[i] : null;
+  const mine = seatMyDays.includes(seatCur);
+  const hasPrev = seatMyDays.some(x => x < seatCur), hasNext = seatMyDays.some(x => x > seatCur);
+  let h = `<div class="seat-nav"><button type="button" onclick="seatMove(-1)"${hasPrev ? '' : ' disabled'}>◀ 前</button>` +
+    `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})<small>${mine ? opEsc(currentMember.name) + 'さんの当番日' : '当番日ではありません'}</small></div>` +
+    `<button type="button" onclick="seatMove(1)"${hasNext ? '' : ' disabled'}>次 ▶</button></div>`;
+  if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
+  let body = '';
+  for (let r = 0; r < 15; r++) {
+    const row = (p.rows || [])[r] || { t: '', c: '' }, t = String(row.t || '').trim();
+    const hide = !seatShowEmpty && !t && !row.c;
+    const tm = !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx${[...t].length > 3 ? ' l' : ''}">${seatTxLines(t)}</span>`;
+    body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) =>
+      `<td class="spl">${pl[0]}</td><td class="sop"><span class="so${row.c === pi + '-0' ? ' on' : ''}">${pl[1]}</span><span class="sd">・</span><span class="so${row.c === pi + '-1' ? ' on' : ''}">${pl[2]}</span></td>`).join('') + '</tr>';
+  }
+  const b = p.bot || {}, c = seatCho[m];
+  const asa = (c && seatTime(d <= 15 ? c.am_first : c.am_second)) || b.asa || '';
+  const yu = (c && seatPm24(d <= 15 ? c.pm_first : c.pm_second)) || b.yu || '';
+  let ken = b.ken || '';
+  if (c && seatTime(asa)) { const [hh, mm] = seatTime(asa).split(':').map(Number); let x = hh * 60 + mm - 30; if (x < 0) x += 1440; ken = Math.floor(x / 60) + ':' + pad2(x % 60); }
+  const e = v => opEsc(v || '');
+  h += `<table class="seat"><thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
+    <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+    <table class="seatb"><tbody>
+      <tr><th>朝勤</th><td>${e(asa)}</td><td>${e(b.asaP)}</td><th>夕勤</th><td>${e(yu)}</td><td>${e(b.yuP)}</td></tr>
+      <tr><th>撤饌</th><td colspan="2">${e(b.tes)}</td><th>お掃除</th><td colspan="2">${e(b.sou)}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${e(b.asaso)}</td><th>献饌</th><td colspan="2">${e(ken)}</td></tr>
+    </tbody></table>
+    <div class="seat-btns"><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button><button type="button" onclick="closeSeat()">閉じる</button></div>`;
+  box.innerHTML = h;
+}
 </script>
 </body>
 </html>
