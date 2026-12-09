@@ -882,7 +882,7 @@
 
   <!-- 現場確認の担当者専用：題名「支障日申請」を押すと出る選択 -->
   <!-- 「座」（神殿奉仕着座場所控）：あいさつの欄の真ん中の無地のところを押すと開く（隠しボタン。見るだけ。2026-12-09〜） -->
-  <div id="seat-bg" class="op-menu-bg hidden" onclick="if(event.target===this)closeSeat()">
+  <div id="seat-bg" class="op-menu-bg hidden"><!-- 外を押しても閉じない。右上の「閉じる」だけで閉じる（2026-12-09-11） -->
     <div class="seat-box">
       <button type="button" class="seat-x" onclick="closeSeat()">閉じる</button>
       <div class="seat-h">神殿奉仕着座場所控</div>
@@ -1273,7 +1273,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-9';
+const APP_FILE_VERSION = '2026-12-09-11';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
