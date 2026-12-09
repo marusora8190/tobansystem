@@ -464,7 +464,7 @@
   #seat-bg table.seat td.stm .tx.l { font-size: calc(.8em - 2.7px); }
   #seat-bg table.seat td.spl { font-weight: 900; border-right: 0; padding: 1px 0 1px 2px; }
   #seat-bg table.seat td.sop { border-left: 0; padding-right: 1px; }
-  #seat-bg table.seat .so { display: inline-block; width: 1.45em; height: 1.45em; line-height: calc(1.45em - 3px); border: 1.5px solid transparent; border-radius: 50%; text-align: center; }
+  #seat-bg table.seat .so { display: inline-block; width: 1.45em; height: 1.45em; line-height: calc(1.45em - 3px); border: 1.5px solid transparent; border-radius: 3px; text-align: center; }
   #seat-bg table.seat .so.on { border-color: #1a4fd6; color: #1a4fd6; font-weight: 900; background: #bfe6fa; }  /* 〇の中は水色（2026-12-09-9） */
   #seat-bg table.seat tr.semp td.spl, #seat-bg table.seat tr.semp td.sop, #seat-bg table.seat tr.semp .sd, #seat-bg table.seat tr.semp .so, #seat-bg table.seat tr.semp .nc { color: transparent; }
   #seat-bg table.seatb { margin-top: 6px; }
@@ -476,7 +476,7 @@
   @media (max-width: 360px) { #seat-bg table.seat { font-size: 12px; } #seat-bg table.seat th { font-size: 10.5px; } }
   /* 「✏ この日の表を直す」（その日の当番の人だけ。2026-12-09-4〜） */
   #seat-bg table.seat.ed input.stt { width: 3.4em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; }
-  #seat-bg table.seat.ed button.so { width: 1.6em; height: 1.6em; border-radius: 50%; border: 1.5px dashed #c9ced8; background: #fff; font: inherit; color: #222; padding: 0; }
+  #seat-bg table.seat.ed button.so { width: 1.6em; height: 1.6em; border-radius: 3px; border: 1.5px dashed #c9ced8; background: #fff; font: inherit; color: #222; padding: 0; }
   #seat-bg table.seat.ed button.so.on { border: 1.5px solid #1a4fd6; color: #1a4fd6; font-weight: 900; background: #bfe6fa; }
   #seat-bg table.seatb.ed { table-layout: fixed; }
   #seat-bg table.seatb.ed th { white-space: normal; line-height: 1.2; }
@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-21';
+const APP_FILE_VERSION = '2026-12-09-22';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
