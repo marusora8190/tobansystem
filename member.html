@@ -1259,7 +1259,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-1';
+const APP_FILE_VERSION = '2026-12-09-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3916,7 +3916,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // ===== 「座」（神殿奉仕着座場所控。2026-12-09〜） =====
 // あいさつの欄の真ん中の無地のところ（.seat-hot）を押すと開く隠しボタン。詰員は見るだけ。
 // 中身は seat_tables（月ごとの期間の表。admin.html の「座」で直す。⑧青木手帳も marusora-roster でこれを写す）。
-// 開くと、ログインした人の次の当番日（今日か今日より後でいちばん近い日。無ければ今日）の期間の表を出す。「◀ 前」「次 ▶」で自分の前・次の当番日へ。
+// 開くと、ログインした人の次の当番日（今日か今日より後でいちばん近い日）の期間の表を出す。当番日は、当番表が「決定」された月（と今日より前の日）だけ
+// （isRosterDateViewable。カレンダーと同じ）。次の当番日がまだ決定されていないときは、いちばん近い過去の当番日を出したままにする（2026-12-09-2）。
+// 「◀ 前」「次 ▶」で自分の前・次の当番日へ（決定されていない日は出さない）。
 // 朝勤・夕勤の時刻はその日の月の chotome_times（1日〜15日は前半、16日〜は後半。夕勤は24時間の書き方）、献饌は朝勤の30分前。
 const SEAT_PLACES = [['東','南','北'], ['西','南','北'], ['南','東','西'], ['北','東','西']];
 const SEAT_WD = ['日','月','火','水','木','金','土'];
@@ -3950,6 +3952,7 @@ async function openSeat() {
   box.innerHTML = '<div class="seat-msg">読み込み中…</div>';
   seatShowEmpty = false;
   try {
+    await loadRosterDecisions();  // 決定された月を新しく読み直す（開いたまま決定された場合のため）
     const [t, c, r] = await Promise.all([
       sbClient.from('seat_tables').select('month,periods'),
       sbClient.from('chotome_times').select('month,am_first,pm_first,am_second,pm_second'),
@@ -3960,9 +3963,9 @@ async function openSeat() {
     if (r.error) throw r.error;
     seatTables = {}; (t.data || []).forEach(x => { seatTables[x.month] = Array.isArray(x.periods) ? x.periods : []; });
     seatCho = {}; (c.data || []).forEach(x => { seatCho[x.month] = x; });
-    seatMyDays = (r.data || []).map(x => x.duty_date).filter(Boolean).sort();
     const td = seatYmd(new Date());
-    seatCur = seatMyDays.find(d => d >= td) || td;
+    seatMyDays = (r.data || []).map(x => x.duty_date).filter(d => d && isRosterDateViewable(d, td)).sort();
+    seatCur = seatMyDays.find(d => d >= td) || seatMyDays[seatMyDays.length - 1] || td;
     renderSeat();
   } catch (e) {
     box.innerHTML = '<div class="seat-msg">読み込めませんでした。電波を確かめて、もう一度開いてください。</div>';
