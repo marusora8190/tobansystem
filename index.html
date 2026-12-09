@@ -1274,7 +1274,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-12';
+const APP_FILE_VERSION = '2026-12-09-14';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4020,6 +4020,10 @@ function renderSeat(msg) {
   const rec = seatDayRec[seatCur], ed = seatEdit && seatDraft;
   const p = ed ? seatDraft : (rec || per);
   const mine = seatMyDays.includes(seatCur);
+  // 直せるのは、その日（当番の当日）と、その日が過ぎてから自分の次の当番日が決定されるまで（2026-12-09-13。利用者の希望。前もっては直せない）。
+  // データベースでも、今日より先の日は書けないように守っている（seat_days の member_write_own_seat_days）。管理者は admin.html で制限なし
+  const tdy = seatYmd(new Date());
+  const canEdit = mine && (seatCur === tdy || (seatCur < tdy && !seatMyDays.some(x => x > seatCur)));
   // 過去の当番日の表は出さない（2026-12-09-12。利用者の希望）：「◀ 戻る」は「次 ▶」で進んだときだけ出し、開いたときの日までしか戻らない
   const hasPrev = seatCur > seatFirst && seatMyDays.some(x => x < seatCur && x >= seatFirst), hasNext = seatMyDays.some(x => x > seatCur);
   let h = `<div class="seat-nav">${hasPrev && !ed ? '<button type="button" onclick="seatMove(-1)">◀ 戻る</button>' : '<span class="seat-nsp"></span>'}` +
@@ -4055,8 +4059,9 @@ function renderSeat(msg) {
     h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button></div>
       <div class="seat-note">場所は「南」「北」などの字を押すと〇が付きます（1つの時間に1つ。もう一度押すと外れます）。時間（「朝礼後」などの字も可）・下の欄も書けます。直した表はこの日だけのもので、ほかの日の表は変わりません。朝勤・夕勤・献饌の時刻は自動です。</div>`;
   } else {
-    h += `<div class="seat-btns"><button type="button" onclick="seatToggleOnly()">${seatOnlyOn ? '全部の場所を表示' : '〇の場所だけ表示'}</button><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button>${mine ? '<button type="button" onclick="seatStartEdit()">✏ この日の表を直す</button>' : ''}</div>` +
-      (mine && rec ? '<div class="seat-btns"><button type="button" class="del" onclick="seatResetDay()">期間の表に戻す</button></div>' : '');
+    h += `<div class="seat-btns"><button type="button" onclick="seatToggleOnly()">${seatOnlyOn ? '全部の場所を表示' : '〇の場所だけ表示'}</button><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button>${canEdit ? '<button type="button" onclick="seatStartEdit()">✏ この日の表を直す</button>' : ''}</div>` +
+      (canEdit && rec ? '<div class="seat-btns"><button type="button" class="del" onclick="seatResetDay()">期間の表に戻す</button></div>' : '') +
+      (mine && !canEdit && seatCur > tdy ? '<div class="seat-note" style="text-align:center">この日の表は、当番の日の当日から直せます。</div>' : '');
   }
   h += `<div class="seat-msg2">${msg || ''}</div>`;
   box.innerHTML = h;
