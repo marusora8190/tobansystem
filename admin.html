@@ -8427,7 +8427,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-5';
+const APP_FILE_VERSION = '2026-12-09-7';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8611,9 +8611,9 @@ function seatAdmDraw(msgHtml) {
   const bi = k => `<input type="text" value="${seatAdmEsc(b[k] || '')}" oninput="seatAdmBot('${k}',this.value)">`;
   h += `<div style="overflow-x:auto"><table class="seat"><thead><tr><th rowspan="2">時間</th><th colspan="8">奉　仕　場　所</th></tr><tr>${SEAT_PLACES_ADM.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
     <table class="seatb"><tbody>
-      <tr><th>朝勤</th><td class="auto">${asa || '—'}</td><td>${bi('asaP')}</td><th>夕勤</th><td class="auto">${yu || '—'}</td><td>${bi('yuP')}</td></tr>
-      <tr><th>撤饌</th><td colspan="2">${bi('tes')}</td><th>お掃除</th><td colspan="2">${bi('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${bi('asaso')}</td><th>献饌</th><td colspan="2" class="auto">${ken || '—'}</td></tr>
+      <tr><th>朝　勤</th><td class="auto">${asa || '—'}</td><td>${bi('asaP')}</td><th>夕　勤</th><td class="auto">${yu || '—'}</td><td>${bi('yuP')}</td></tr>
+      <tr><th>撤　饌</th><td colspan="2">${bi('tes')}</td><th>お掃除</th><td colspan="2">${bi('sou')}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${bi('asaso')}</td><th>献　饌</th><td colspan="2" class="auto">${ken || '—'}</td></tr>
     </tbody></table></div>`;
   el.innerHTML = h + seatAdmTools(p) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`;
 }
@@ -8725,7 +8725,7 @@ function seatAdmDayHtml(r) {
   return `<div class="seat-adm-view" style="margin-top:10px"><div style="font-weight:700;margin-bottom:4px">${r.duty_date.replace(/-/g, '/')} の表（${seatAdmEsc(seatAdmNames[r.member_id] || '')}さんが直したもの）</div>
     <table class="seat"><tbody>${body}</tbody></table>
     <table class="seatb"><tbody><tr><th>朝勤の場所</th><td>${seatAdmEsc(b.asaP)}</td><th>夕勤の場所</th><td>${seatAdmEsc(b.yuP)}</td></tr>
-      <tr><th>撤饌</th><td>${seatAdmEsc(b.tes)}</td><th>お掃除</th><td>${seatAdmEsc(b.sou)}</td></tr>
+      <tr><th>撤　饌</th><td>${seatAdmEsc(b.tes)}</td><th>お掃除</th><td>${seatAdmEsc(b.sou)}</td></tr>
       <tr><th>朝のお掃除</th><td>${seatAdmEsc(b.asaso)}</td><th></th><td></td></tr></tbody></table></div>`;
 }
 async function seatAdmDayDel(day) {

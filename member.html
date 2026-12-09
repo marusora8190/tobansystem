@@ -1272,7 +1272,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-4';
+const APP_FILE_VERSION = '2026-12-09-6';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4040,9 +4040,9 @@ function renderSeat(msg) {
   h += `<table class="seat${ed ? ' ed' : ''}"><thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
     <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
     <table class="seatb${ed ? ' ed' : ''}"><tbody>
-      <tr><th>朝勤</th><td>${e(asa)}</td><td>${bf('asaP')}</td><th>夕勤</th><td>${e(yu)}</td><td>${bf('yuP')}</td></tr>
-      <tr><th>撤饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${bf('asaso')}</td><th>献饌</th><td colspan="2">${e(ken)}</td></tr>
+      <tr><th>朝　勤</th><td>${e(asa)}</td><td>${bf('asaP')}</td><th>夕　勤</th><td>${e(yu)}</td><td>${bf('yuP')}</td></tr>
+      <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${bf('asaso')}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
     </tbody></table>`;
   if (ed) {
     h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button></div>
