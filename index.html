@@ -438,12 +438,14 @@
   #seat-bg .seat-box { background: #fff; border-radius: var(--radius-lg); padding: 10px 6px 12px; width: calc(100% - 12px); max-width: 430px; box-shadow: 0 8px 30px rgba(0,0,0,0.25); flex-shrink: 0; position: relative; }
   #seat-bg .seat-x { position: absolute; right: 0; top: -54px; border: 2px solid #fff; background: var(--accent-dark); border-radius: 10px; padding: 9px 26px; font-size: 18px; font-weight: 700; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }  /* 大きくして小窓の右上の外に（2026-12-09-17。それまでは小窓の中の小さいボタン） */
   #seat-bg .seat-h { text-align: center; font-size: 18px; font-weight: 700; letter-spacing: .15em; margin: 4px 0 6px; text-decoration: underline; text-underline-offset: 4px; color: #222; }
-  #seat-bg .seat-nav { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 0 2px 6px; }
+  #seat-bg .seat-nav { display: flex; justify-content: space-between; align-items: center; gap: 4px 6px; margin: 0 2px 6px; flex-wrap: wrap; }
   #seat-bg .seat-nav button { flex: 0 0 auto; border: 1px solid var(--border-strong); background: #fff; border-radius: 8px; padding: 5px 10px; font-size: 13px; color: var(--accent-dark); }
   #seat-bg .seat-nav button:disabled { opacity: .35; }
   #seat-bg .seat-nav .seat-nsp { flex: 0 0 auto; width: 58px; }
-  #seat-bg .seat-date { font-size: 15px; font-weight: 700; color: #222; text-align: center; white-space: nowrap; }
-  #seat-bg .seat-date small { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+  #seat-bg .seat-date { order: -1; flex: 1 0 100%; font-size: 15px; font-weight: 700; color: #222; text-align: center; }  /* 日付と「○○さんの当番日」を横に並べる。前・次のボタンはその下の行（2026-12-09-19） */
+  #seat-bg .seat-date small { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
+  #seat-bg .seat-tag { font-size: 12px; color: var(--text-muted); }
+  @media (max-width: 360px) { #seat-bg .seat-date { font-size: 14px; } #seat-bg .seat-date small { font-size: 11px; margin-left: 5px; } }
   #seat-bg .seat-info { display: flex; justify-content: flex-end; gap: 12px; margin: -2px 4px 6px; flex-wrap: wrap; }
   #seat-bg .seat-info .si { white-space: nowrap; color: #1a4fd6; font-weight: 700; font-size: 13px; }
   #seat-bg .seat-info .si .k { color: #222; font-weight: 400; font-size: 12.5px; }
@@ -1278,7 +1280,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-18';
+const APP_FILE_VERSION = '2026-12-09-19';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4061,8 +4063,9 @@ function renderSeat(msg) {
   // 過去の当番日の表は出さない（2026-12-09-12。利用者の希望）：「◀ 戻る」は「次 ▶」で進んだときだけ出し、開いたときの日までしか戻らない
   const hasPrev = seatCur > seatFirst && seatMyDays.some(x => x < seatCur && x >= seatFirst), hasNext = seatMyDays.some(x => x > seatCur);
   let h = `<div class="seat-nav">${hasPrev && !ed ? '<button type="button" onclick="seatMove(-1)">◀ 戻る</button>' : '<span class="seat-nsp"></span>'}` +
-    `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})<small>${mine ? opEsc(currentMember.name) + 'さんの当番日' : '当番日ではありません'}${rec && !ed ? '・この日だけの表' : ''}${ed ? '・直しています' : ''}</small></div>` +
-    `<button type="button" onclick="seatMove(1)"${hasNext && !ed ? '' : ' disabled'}>次 ▶</button></div>`;
+    `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})<small>${mine ? opEsc(currentMember.name) + 'さんの当番日' : '当番日ではありません'}</small></div>` +
+    `<span class="seat-tag">${ed ? '直しています' : rec ? 'この日だけの表' : ''}</span>` +
+    `<button type="button" onclick="seatMove(1)"${hasNext && !ed ? '' : ' disabled'}>次 ▶</button></div>`;  // 「この日だけの表」「直しています」は前・次の間（2026-12-09-19）
   if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
   if (!ed) h += seatInfoHtml(seatCur, (p.bot || {}).asaso);
   let body = '';
