@@ -8491,7 +8491,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-16';
+const APP_FILE_VERSION = '2026-12-10-17';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8630,7 +8630,8 @@ const SEAT_PLACES_ADM = [['東','南','北'], ['西','南','北'], ['南','東',
 let seatAdm = { data: null, m: new Date().getMonth() + 1, i: 0, draft: null, dirty: false };
 function seatAdmEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const seatAdmKey = p => (p.f === p.t && p.f !== 1) ? 100 + p.f : p.f + (p.f === p.t ? 0 : 0.5);
-function seatAdmShort(p) { return p.f === p.t ? `${p.f}日` : (p.t <= 15 ? `前半（${p.f}〜${p.t}日）` : p.f >= 16 ? '後半（16日〜末日）' : `${p.f}〜${p.t}日`); }
+// 名前の付いた日（祭典日。nm。4月の「はえでづとめ」「をびやづとめ」は日が毎年変わるので mv の印があり、日を直す欄を出す。2026-12-10-17。利用者の希望）は「春季大祭（26日）」のように出す
+function seatAdmShort(p) { if (p.nm) return `${p.nm}（${p.f}日）`; return p.f === p.t ? `${p.f}日` : (p.t <= 15 ? `前半（${p.f}〜${p.t}日）` : p.f >= 16 ? '後半（16日〜末日）' : `${p.f}〜${p.t}日`); }
 function seatAdmTime(v) {
   const t = String(v || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[：]/g, ':').trim();
   const m = t.match(/^(\d{1,2}):(\d{2})$/) || t.match(/^(\d{1,2})(\d{2})$/);
@@ -8659,7 +8660,7 @@ function seatAdmKeepFor(m, per) { return per ? seatAdmKeep[m + '-' + per.f + '-'
 // 直す欄に出す中身：期間ごとに、保管しているサンプル（seat_period_keep）があればその中身、無ければ seat_tables の中身（2026-12-10-14）
 function seatAdmEff(m) {
   return seatAdmSpread(JSON.parse(JSON.stringify(seatAdm.data[m] || [])).map(p => {
-    delete p.set; const kp = seatAdmKeepFor(m, p);
+    delete p.set; if (p.mv) p.of0 = p.f; const kp = seatAdmKeepFor(m, p);
     if (kp && kp.data && Array.isArray(kp.data.rows)) { p.rows = JSON.parse(JSON.stringify(kp.data.rows)); p.bot = JSON.parse(JSON.stringify(kp.data.bot || {})); }
     return p;
   }));
@@ -8715,7 +8716,7 @@ function seatAdmDraw(msgHtml) {
   const ka = (mm, q) => !!seatAdmKeepFor(mm, q);
   h = `<details class="sa-ari"${seatAdm.ariOpen ? ' open' : ''} ontoggle="seatAdm.ariOpen=this.open"><summary>サンプルの有り無し（1年分）</summary><div style="color:var(--text-muted);margin-top:4px">有＝当番日の記録か管理者が保存したサンプルがある　無＝まだ無い（直す欄の表が出ます）。月を押すとその月に移ります。</div><table><tbody>${Array.from({length: 12}, (_, k) => k + 1).map(mm => {
     const ps = (mm === seatAdm.m ? seatAdm.draft : seatAdm.data[mm]) || [];
-    return `<tr><th onclick="seatAdmMonth(${mm})">${mm}月</th>${ps.map(q => { const y = ka(mm, q), lb = q.f === q.t ? q.f + '日' : (q.t <= 15 ? '前半' : q.f >= 16 ? '後半' : q.f + '〜' + q.t + '日'); const kp = seatAdmKeepFor(mm, q), bb = (kp && kp.data && kp.data.bot) || q.bot || {};  // 撤饌・お掃除の時刻（2026-12-10-16。利用者の希望。サンプルが無い期間は直す欄の表の時刻）
+    return `<tr><th onclick="seatAdmMonth(${mm})">${mm}月</th>${ps.map(q => { const y = ka(mm, q), lb = q.nm ? `${q.nm}（${q.f}日）` : q.f === q.t ? q.f + '日' : (q.t <= 15 ? '前半' : q.f >= 16 ? '後半' : q.f + '〜' + q.t + '日'); const kp = seatAdmKeepFor(mm, q), bb = (kp && kp.data && kp.data.bot) || q.bot || {};  // 撤饌・お掃除の時刻（2026-12-10-16。利用者の希望。サンプルが無い期間は直す欄の表の時刻）
       return `<td>${lb} <span class="${y ? 'y' : 'n'}">${y ? '有' : '無'}</span><div class="tm">撤饌 ${seatAdmEsc(bb.tes || '—')}<br>お掃除 ${seatAdmEsc(bb.sou || '—')}</div></td>`; }).join('')}</tr>`;
   }).join('')}</tbody></table></details>` + h;
   h += `<div class="sa-pers">${list.map((q, k) => `<button type="button" class="${k === seatAdm.i ? 'on' : ''}" onclick="seatAdmPer(${k})">${seatAdmEsc(seatAdmShort(q))}<span class="ka${ka(seatAdm.m, q) ? '' : ' no'}">${ka(seatAdm.m, q) ? '有' : '無'}</span></button>`).join('')}</div>`;
@@ -8723,6 +8724,7 @@ function seatAdmDraw(msgHtml) {
   // 「8回」「9回」（2026-12-10-9。利用者の希望）：その期間の表の bot.n。選ぶと行の数（回数×2）を並べ直す。詰員の画面・⑧で記録の無い日に出すときもこの回数
   const nN = Number(p.bot && p.bot.n), cntA = (nN === 8 || nN === 9) ? nN : ((p.rows || []).filter(x => x && (String(x.t || '').trim() || x.c)).length >= 9 ? 9 : 8);
   h += `<div style="font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${seatAdm.m}月 ${seatAdmEsc(seatAdmShort(p))} の表<span class="seat-cnt-adm">${[8, 9].map(n => `<button type="button" class="${cntA === n ? 'on' : ''}" onclick="seatAdmCount(${n})">${n}回</button>`).join('')}</span></div>`;
+  if (p.mv) h += `<div style="font-size:14px;margin-bottom:8px;padding:6px 10px;background:#fff8e1;border:1px solid #f0d58a;border-radius:6px">今年の${seatAdmEsc(p.nm)}の日：${seatAdm.m}月<input type="text" inputmode="numeric" value="${p.f}" style="width:3.2em;margin:0 4px;text-align:center" onchange="seatAdmRange('f',this.value)">日<div style="font-size:12px;color:var(--text-muted);margin-top:2px">毎年変わります。その年の日に直して「保存する」を押してください。サンプルはそのまま新しい日に移ります。</div></div>`;
   // 今のサンプルがいつの誰の記録か（2026-12-10-14）
   { const kp = seatAdmKeepFor(seatAdm.m, p); let note;
     if (kp) { const [ky, km, kd] = String(kp.d).split('-').map(Number); note = kp.member_id ? `今のサンプルは ${ky}年${km}月${kd}日${seatAdmNames[kp.member_id] ? `（${seatAdmEsc(seatAdmNames[kp.member_id])}さん）` : ''}の記録です。` : `今のサンプルは ${ky}年${km}月${kd}日に管理者が保存したものです。`; }
@@ -8809,16 +8811,25 @@ async function seatAdmSave() {
   }
   // 変えた期間と、今出している期間を、その期間のサンプル（seat_period_keep）にする（2026-12-10-14。記録の日は今日・記録した人は無し＝管理者）
   const canon = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((a, kk) => (a[kk] = v[kk], a), {}) : v);
-  const pk = q => { const r = (q.rows || []).map(x => ({ t: (x && x.t) || '', c: (x && x.c) || '' })).filter(x => String(x.t).trim() || x.c); return canon({ rows: r, bot: q.bot || {} }); };
-  const orig = {}; seatAdmEff(seatAdm.m).forEach(x => { orig[x.f + '-' + x.t] = pk(x); });
+  const pk = q => { const r = (q.rows || []).map(x => ({ t: (x && x.t) || '', c: (x && x.c) || '' })).filter(x => String(x.t).trim() || x.c); const bo = {}; Object.keys(q.bot || {}).forEach(k => { const v = String(q.bot[k] || '').trim(); if (v) bo[k] = v; }); return canon({ rows: r, bot: bo }); };
+  const ok = x => x.nm || (x.f + '-' + x.t), orig = {}; seatAdmEff(seatAdm.m).forEach(x => { orig[ok(x)] = pk(x); });
   const curP = list[seatAdm.i]; list.forEach(p => delete p.set);
-  const toKeep = list.filter(p => p === curP || orig[p.f + '-' + p.t] !== pk(p));
+  const toKeep = list.filter(p => orig[ok(p)] !== pk(p) || (p === curP && !seatAdmKeep[seatAdm.m + '-' + (p.of0 || p.f) + '-' + (p.of0 || p.t)]));  // 変えていない期間で、もうサンプルがあるものはそのまま（いつの誰の記録かを残す）
   const singles = list.filter(p => p.f === p.t).map(p => p.f), dup = singles.find((d, k) => singles.indexOf(d) !== k);
   if (dup) { seatAdmDraw(`<span style="color:#b3261e">${dup}日が2つあります</span>`); return; }
   const cur = list[seatAdm.i]; list.sort((x, y) => seatAdmKey(x) - seatAdmKey(y));
   try {
+    const moves = list.filter(p => p.mv && p.of0 && p.of0 !== p.f).map(p => ({ p, from: p.of0 }));
+    list.forEach(p => delete p.of0);
     const { error } = await sbClient.from('seat_tables').upsert({ month: seatAdm.m, periods: JSON.parse(JSON.stringify(list)), updated_at: new Date().toISOString() }, { onConflict: 'month' });
     if (error) throw error;
+    // 名前の付いた日の日にちを変えたときは、サンプルを新しい日に移す（2026-12-10-17）
+    for (const { p, from } of moves) {
+      const old = seatAdmKeep[seatAdm.m + '-' + from + '-' + from]; if (!old) continue;
+      const r3 = await sbClient.from('seat_period_keep').upsert({ month: seatAdm.m, f: p.f, t: p.t, d: old.d, member_id: old.member_id, data: old.data, updated_at: new Date().toISOString() }, { onConflict: 'month,f,t' });
+      if (r3.error) throw r3.error;
+      seatAdmKeep[seatAdm.m + '-' + p.f + '-' + p.t] = Object.assign({}, old, { f: p.f, t: p.t });
+    }
     const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
     for (const p of toKeep) {
       const kd = { rows: JSON.parse(JSON.stringify(p.rows)), bot: JSON.parse(JSON.stringify(p.bot || {})) };
@@ -8832,7 +8843,7 @@ async function seatAdmSave() {
       const x = seatAdmKeep[key]; if (x.month !== seatAdm.m || list.some(p => p.f === x.f && p.t === x.t)) continue;
       try { await sbClient.from('seat_period_keep').delete().eq('month', x.month).eq('f', x.f).eq('t', x.t); delete seatAdmKeep[key]; } catch (e) {}
     }
-    seatAdm.data[seatAdm.m] = JSON.parse(JSON.stringify(list)); seatAdmSpread(list); seatAdm.dirty = false; seatAdm.i = Math.max(0, list.indexOf(cur));
+    seatAdm.data[seatAdm.m] = JSON.parse(JSON.stringify(list)); seatAdmSpread(list); list.forEach(p => { if (p.mv) p.of0 = p.f; }); seatAdm.dirty = false; seatAdm.i = Math.max(0, list.indexOf(cur));
     seatAdmDraw('<span style="color:var(--accent-dark)">保存しました。</span>');
     seatDayDraw();  // 上のその日の表も出し直す
   } catch (e) { seatAdmDraw('<span style="color:#b3261e">保存できませんでした（' + seatAdmEsc(e.message || e) + '）</span>'); }
