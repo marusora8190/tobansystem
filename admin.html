@@ -659,6 +659,20 @@
   #seat-adm .sa-tools .btn, #seat-adm .btn-row .btn { cursor: pointer; }
   details.seat-tpl > summary { cursor: pointer; font-weight: 700; color: var(--accent-dark); font-size: 15px; }
   details.seat-tpl[open] > summary { margin-bottom: 10px; }
+  .seat-tpl-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .seat-tpl-row > .card { margin-bottom: 16px; }
+  .seat-sample { width: 360px; max-width: 100%; }
+  .seat-sample .ss-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .seat-sample .ss-tabs button { border: 1px solid #c9ced8; background: #fff; border-radius: 16px; padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--accent-dark); font-weight: 700; }
+  .seat-sample .ss-tabs button.on { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+  .seat-sample table.ss { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .seat-sample table.ss th, .seat-sample table.ss td { border: 1px solid #4a4f58; padding: 4px 6px; }
+  .seat-sample table.ss th { background: #f4f5fb; font-size: 12.5px; }
+  .seat-sample table.ss td.t { text-align: right; color: #1a4fd6; font-weight: 700; width: 5.2em; white-space: nowrap; }
+  .seat-sample table.ss td.pl { font-weight: 900; }
+  .seat-sample table.ss td.pl.red { color: #e00000; }
+  .seat-sample table.ss td.pl small { font-size: 11px; font-weight: 700; }
+  .seat-sample .ss-note { font-size: 12.5px; color: var(--text-muted); margin: 6px 0; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -1331,11 +1345,14 @@
         <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">詰員や管理者が「✏ この日の表を直す」で直した日です。「見る」を押すと上の表にその日が出ます。当番日から2か月たった日は、毎日3時20分ごろに自動で消えます。</div>
         <div id="seat-adm-days">読み込み中...</div>
       </div>
+      <div class="seat-tpl-row"><!-- ひな形の右にサンプル（保管している記録）を出す（2026-12-10-12。利用者の希望） -->
       <div class="card seatv">
         <details class="seat-tpl"><summary>📋 ひな形の表を直す（月・期間ごと）</summary>
           <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">その日だけの表が無い日に出る表です。月と期間を選び、場所の字を押して〇を付け、時間・下の欄を書いて「保存する」を押してください。⑧青木手帳の「座」にも自動で写ります。</div>
           <div id="seat-adm">読み込み中...</div>
         </details>
+      </div>
+      <div class="card seat-sample"><div class="card-title">🔎 サンプル（保管している記録）</div><div id="seat-sample">ひな形の画面を開くと出ます。</div></div>
       </div>
     </div>
 
@@ -8462,7 +8479,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-11';
+const APP_FILE_VERSION = '2026-12-10-12';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8656,6 +8673,45 @@ function seatAdmSpread(list) {
   });
   return list;
 }
+// サンプル（2026-12-10-12。利用者の希望）：選んでいる月の前半・後半・26日（4月は18日も）について、保管している記録（seat_period_keep）を見せる。
+// 「左のひな形に写す」で、今直している期間に写せる（保存は「保存する」で）
+let seatAdmSampleKey = '';
+function seatAdmSamplePers(m) {
+  const list = (seatAdm.data && seatAdm.data[m]) || [];
+  return list.filter(p => p.f !== p.t || p.f === 26 || (m === 4 && p.f === 18));
+}
+function seatAdmSampleDraw() {
+  const el = document.getElementById('seat-sample'); if (!el || !seatAdm.data) return;
+  const m = seatAdm.m, pers = seatAdmSamplePers(m), cur = seatAdmCur && seatAdm.draft ? seatAdm.draft[seatAdm.i] : null;
+  if (!pers.length) { el.innerHTML = '<div class="ss-note">この月の期間がありません。</div>'; return; }
+  const keyOf = p => p.f + '-' + p.t;
+  if (!pers.some(p => keyOf(p) === seatAdmSampleKey)) seatAdmSampleKey = (cur && pers.some(p => keyOf(p) === keyOf(cur))) ? keyOf(cur) : keyOf(pers[0]);
+  const sel = pers.find(p => keyOf(p) === seatAdmSampleKey);
+  let h = `<div class="ss-tabs">${pers.map(p => `<button type="button" class="${keyOf(p) === seatAdmSampleKey ? 'on' : ''}" onclick="seatAdmSampleKey='${keyOf(p)}';seatAdmSampleDraw()">${m}月${seatAdmEsc(seatAdmShort(p))}</button>`).join('')}</div>`;
+  const kp = seatAdmKeep[m + '-' + seatAdmSampleKey];
+  if (!kp || !kp.data || !Array.isArray(kp.data.rows)) {
+    h += `<div class="ss-note">${sel && sel.set ? 'この期間はひな形を保存済みなので、保管している記録はありません（ひな形を保存したときに消えます）。' : 'この期間に保管している記録はまだありません。'}</div>`;
+    el.innerHTML = h; return;
+  }
+  const [ky, km, kd] = String(kp.d).split('-').map(Number), wd = SEAT_WD_ADM[new Date(ky, km - 1, kd).getDay()];
+  h += `<div class="ss-note">${ky}年${km}月${kd}日(${wd})${seatAdmNames[kp.member_id] ? `　${seatAdmEsc(seatAdmNames[kp.member_id])}さん` : ''}の記録</div>`;
+  const rows = kp.data.rows.filter(r => r && (String(r.t || '').trim() || r.c));
+  h += `<table class="ss"><thead><tr><th>時間</th><th>場所</th></tr></thead><tbody>${rows.map(r => {
+    const [pi, oi] = String(r.c || '').split('-').map(Number), pl = SEAT_PLACES_ADM[pi], ch = pl ? pl[1 + oi] || '' : '';
+    const red = pl && (pl[0] === '南' || ch === '南');
+    return `<tr><td class="t">${seatAdmEsc(r.t || '')}</td><td class="pl${red ? ' red' : ''}">${pl ? `${pl[0]}<small>礼拝場</small>${ch}` : ''}</td></tr>`;
+  }).join('')}</tbody></table>`;
+  const b = kp.data.bot || {};
+  h += `<div class="ss-note">撤饌 ${seatAdmEsc(b.tes || '—')}　お掃除 ${seatAdmEsc(b.sou || '—')}${b.asasoM ? `　朝のお掃除 ${seatAdmEsc(b.asasoM)}` : ''}${b.n ? `　${seatAdmEsc(b.n)}回` : ''}</div>`;
+  if (cur) h += `<button type="button" class="btn" onclick="seatAdmSampleCopy()">左のひな形（${m}月 ${seatAdmEsc(seatAdmShort(cur))}）に写す</button>`;
+  el.innerHTML = h;
+}
+function seatAdmSampleCopy() {
+  const kp = seatAdmKeep[seatAdm.m + '-' + seatAdmSampleKey], p = seatAdmCur(); if (!kp || !p) return;
+  if (!confirm(`サンプル（${kp.d}）の中身を、左の ${seatAdm.m}月 ${seatAdmShort(p)} のひな形に写しますか？（「保存する」を押すまで保存はしません）`)) return;
+  p.rows = JSON.parse(JSON.stringify(kp.data.rows || [])); p.bot = Object.assign({}, p.bot || {}, JSON.parse(JSON.stringify(kp.data.bot || {})));
+  seatAdmSpread([p]); seatAdm.dirty = true; seatAdmDraw('<span style="color:var(--accent-dark)">サンプルを写しました。よければ「保存する」を押してください。</span>');
+}
 function seatAdmCount(n) {
   const p = seatAdmCur(); if (!p || (n !== 8 && n !== 9)) return;
   p.bot = p.bot || {}; if (Number(p.bot.n) === n) return;
@@ -8703,7 +8759,7 @@ function seatAdmDraw(msgHtml) {
       <tr><th>撤　饌</th><td colspan="2">${bi('tes')}</td><th>お掃除</th><td colspan="2">${bi('sou')}</td></tr>
       <tr><th>朝のお掃除</th><td colspan="2"><input type="text" class="stb" data-b="asasoM" value="${seatAdmEsc(b.asasoM || '')}" placeholder="${seatAdmEsc(seatAdmAsaso(asa) || '自動')}" oninput="seatAdmBot('asasoM',this.value)"></td><th>献　饌</th><td colspan="2" class="auto">${ken || '—'}</td></tr>
     </tbody></table></div>`;
-  el.dataset.k = (p ? seatAdm.m + '-' + seatAdm.i : ''); el.innerHTML = h + seatAdmTools(p) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`;
+  el.dataset.k = (p ? seatAdm.m + '-' + seatAdm.i : ''); el.innerHTML = h + seatAdmTools(p) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`; seatAdmSampleDraw();
 }
 function seatAdmTools(p) {
   const opts = [];
