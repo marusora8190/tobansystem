@@ -488,7 +488,7 @@
   /* 12月31日の表のいちばん下の「1/1」の行（2026-12-10-14。利用者の希望） */
   #seat-bg table.seat tr.sny td { border-top: 2px solid #4a4f58; }
   #seat-bg table.seat tr.sny .nyd { display: block; font-size: 11px; color: #b3261e; font-weight: 700; line-height: 1.1; }
-  #seat-bg table.seat.ed tr.sny input.stb { width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; font-family: inherit; margin: 0; box-shadow: none; }
+  #seat-bg table.seat.ed tr.sny input.stb { width: 4.2em; min-width: 4.2em; box-sizing: border-box; font-size: 13px; text-align: center; padding: 2px 0; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; font-family: inherit; margin: 0; box-shadow: none; }
   #seat-bg table.seat.ed textarea.stt[rows="2"] { font-size: 10.5px !important; line-height: 1.05 !important; padding: 1px 0 !important; }  /* 2行・3行のときは字を小さくして行の高さをあまり変えない（2026-12-10-11） */
   #seat-bg table.seat.ed textarea.stt[rows="4"], #seat-bg table.seat.ed textarea.stt[rows="5"], #seat-bg table.seat.ed textarea.stt[rows="6"] { font-size: 7px !important; line-height: 1 !important; padding: 0 !important; }
   #seat-bg table.seat.ed textarea.stt[rows="3"] { font-size: 8.5px !important; line-height: 1.02 !important; padding: 0 !important; }
@@ -1312,7 +1312,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-15';
+const APP_FILE_VERSION = '2026-12-10-16';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4124,7 +4124,7 @@ function seatToggleOnly() { seatOnlyOn = !seatOnlyOn; renderSeat(); }
 function seatSyncDom(box, dr){
   if (!box || !dr) return;
   box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = seatTx2(x.value); });
-  box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = x.value; });
+  box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = (x.dataset.auto != null && x.value.trim() === x.dataset.auto) ? '' : x.value; });  // 朝のお掃除の欄は、自動の時刻を字として入れておき、そのまま書き換えられる（2026-12-10。利用者の希望）。自動と同じなら手で書いていない扱い（data-auto）
 }
 function renderSeat(msg) {
   { const bx = document.getElementById('seat-body'); if (bx && seatEdit && seatDraft && bx.dataset.k === seatCur + 'e') seatSyncDom(bx, seatDraft); }
@@ -4208,7 +4208,7 @@ function renderSeat(msg) {
     <table class="seatb${ed ? ' ed' : ''}"><tbody>
       <tr><th>朝　勤</th><td colspan="2">${e(asa)}</td><th>夕　勤</th><td colspan="2">${e(yu)}</td></tr>
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" data-b="asasoM" value="${e(b.asasoM)}" placeholder="${e(asoAuto)}" oninput="seatSetB('asasoM',this.value)">` : e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" data-b="asasoM" value="${e(String(b.asasoM || '').trim() || asoAuto)}" data-auto="${e(asoAuto)}" oninput="seatSetB('asasoM',this.value)">` : e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
     </tbody></table>`;
   if (ed) {
     h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button>${rec ? '<button type="button" class="del" onclick="seatResetDay()">戻す</button>' : ''}</div>

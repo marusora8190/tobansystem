@@ -658,7 +658,7 @@
   /* 12月31日の表の「1/1」の行（2026-12-10-18） */
   table.seat tr.sny td { border-top: 2px solid #4a4f58; }
   table.seat tr.sny .nyd { display: block; font-size: 11px; color: #b3261e; font-weight: 700; line-height: 1.1; }
-  table.seat.ed tr.sny input.stb { width: 3.6em; text-align: center; color: #1a4fd6; font-weight: 700; }
+  table.seat.ed tr.sny input.stb { width: 4.2em !important; min-width: 4.2em; box-sizing: border-box; padding: 2px 0 !important; font-size: 13px !important; text-align: center; color: #1a4fd6; font-weight: 700; }
   /* サンプルの有り無し（2026-12-10-15。利用者の希望） */
   #seat-adm .sa-pers button .ka { font-size: 11px; margin-left: 4px; padding: 0 5px; border-radius: 8px; background: #e3f4e8; color: #1d7a3a; }
   #seat-adm .sa-pers button .ka.no { background: #fde8e6; color: #b3261e; }
@@ -8496,7 +8496,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-19';
+const APP_FILE_VERSION = '2026-12-10-20';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8710,7 +8710,7 @@ function seatAdmCount(n) {
 function seatSyncDom(box, dr){
   if (!box || !dr) return;
   box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = seatTx2(x.value); });
-  box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = x.value; });
+  box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = (x.dataset.auto != null && x.value.trim() === x.dataset.auto) ? '' : x.value; });  // 朝のお掃除の欄は、自動の時刻を字として入れておき、そのまま書き換えられる（2026-12-10。利用者の希望）。自動と同じなら手で書いていない扱い（data-auto）
 }
 function seatAdmDraw(msgHtml) {
   const el = document.getElementById('seat-adm'); if (!el) return;
@@ -8753,7 +8753,7 @@ function seatAdmDraw(msgHtml) {
     <table class="seatb ed"><tbody>
       <tr><th>朝　勤</th><td class="auto" colspan="2">${asa || '—'}</td><th>夕　勤</th><td class="auto" colspan="2">${yu || '—'}</td></tr><!-- 朝勤・夕勤の場所（asaP・yuP）のマスは 2026-12-10-3 で外し、時刻のマスを広げた（利用者の希望。詰員の画面・⑧と同じ。記録の中身は残す） -->
       <tr><th>撤　饌</th><td colspan="2">${bi('tes')}</td><th>お掃除</th><td colspan="2">${bi('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2"><input type="text" class="stb" data-b="asasoM" value="${seatAdmEsc(b.asasoM || '')}" placeholder="${seatAdmEsc(seatAdmAsaso(asa) || '自動')}" oninput="seatAdmBot('asasoM',this.value)"></td><th>献　饌</th><td colspan="2" class="auto">${ken || '—'}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2"><input type="text" class="stb" data-b="asasoM" value="${seatAdmEsc(String(b.asasoM || '').trim() || seatAdmAsaso(asa))}" data-auto="${seatAdmEsc(seatAdmAsaso(asa))}" placeholder="自動" oninput="seatAdmBot('asasoM',this.value)"></td><th>献　饌</th><td colspan="2" class="auto">${ken || '—'}</td></tr>
     </tbody></table></div>`;
   el.dataset.k = (p ? seatAdm.m + '-' + seatAdm.i : ''); el.innerHTML = h + seatAdmTools(p) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`;
 }
@@ -8937,7 +8937,7 @@ function seatDayDraw(msg) {
     <table class="seatb${ed ? ' ed' : ''}"><tbody>
       <tr><th>朝　勤</th><td colspan="2">${seatAdmEsc(asa)}</td><th>夕　勤</th><td colspan="2">${seatAdmEsc(yu)}</td></tr><!-- 場所のマスは 2026-12-10-3 で外した -->
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" data-b="asasoM" value="${seatAdmEsc(b.asasoM || '')}" placeholder="${seatAdmEsc(seatAdmAsaso(asa) || b.asaso || '')}" oninput="seatDaySetB('asasoM',this.value)">` : seatAdmEsc(String(b.asasoM || '').trim() || seatAdmAsaso(asa) || b.asaso || '')}</td><th>献　饌</th><td colspan="2">${seatAdmEsc(ken)}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" data-b="asasoM" value="${seatAdmEsc(String(b.asasoM || '').trim() || seatAdmAsaso(asa) || b.asaso || '')}" data-auto="${seatAdmEsc(seatAdmAsaso(asa) || b.asaso || '')}" oninput="seatDaySetB('asasoM',this.value)">` : seatAdmEsc(String(b.asasoM || '').trim() || seatAdmAsaso(asa) || b.asaso || '')}</td><th>献　饌</th><td colspan="2">${seatAdmEsc(ken)}</td></tr>
     </tbody></table>`;
   if (ed) {
     h += `<div class="seat-btns"><button type="button" onclick="seatDayCancel()">やめる</button><button type="button" class="pri" onclick="seatDaySave()">保存する</button></div>
