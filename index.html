@@ -1307,7 +1307,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-12';
+const APP_FILE_VERSION = '2026-12-10-13';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4117,7 +4117,14 @@ function closeSeat() {
 }
 function seatToggleEmpty() { seatShowEmpty = !seatShowEmpty; renderSeat(); }
 function seatToggleOnly() { seatOnlyOn = !seatOnlyOn; renderSeat(); }
+// 描き直す前に、画面の欄に書いてある字を下書きに読み取る（2026-12-10。日本語の変換中に〇などを押すと、書いたばかりの字が入らずに消えることがあったため）
+function seatSyncDom(box, dr){
+  if (!box || !dr) return;
+  box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = x.value.replace(/\n/g, ''); });
+  box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = x.value; });
+}
 function renderSeat(msg) {
+  { const bx = document.getElementById('seat-body'); if (bx && seatEdit && seatDraft && bx.dataset.k === seatCur + 'e') seatSyncDom(bx, seatDraft); }
   // 2026-12-10-6〜（利用者の希望）：見るときの形を⑧青木手帳の「座」（2026-12-10-52）と同じにした。油量は出さない。
   //  ・1行目に日付と「内容修正」（記録が無い日は「記録を書く」）「8回」「9回」、2行目に「表示2」（〇だけ表示。押すと「表示1」＝全部表示）と襖閉・まなび
   //  ・表は時刻のある行の間に空行を入れて並べ（記録の中の行の位置は変えない）、時刻の行と下の空行を1つのマスに。行ごとの礼拝場の字は出さない
@@ -4153,7 +4160,7 @@ function renderSeat(msg) {
     if (under) { body += '<tr class="semp sund"></tr>'; continue; }  // 上の時刻の行と1つのマス
     const rs = (!ed && r >= 0 && order[k + 1] === -1) ? ' rowspan="2"' : '';
     const hide = !ed && !t && !row.c;
-    const tm = ed ? `<textarea class="stt" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatSetT(${r},this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
+    const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatSetT(${r},this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
       : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx${[...t].length > 3 ? ' l' : ''}">${seatTxLines(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatSetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
@@ -4181,19 +4188,19 @@ function renderSeat(msg) {
       `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">${seatOnlyOn ? '表示1' : '表示2'}</button>${seatInfoHtml(seatCur)}</div>`;
   }
   const e = v => opEsc(v || '');
-  const bf = k => ed ? `<input type="text" class="stb" value="${e(b[k])}" oninput="seatSetB('${k}',this.value)">` : e(b[k]);
+  const bf = k => ed ? `<input type="text" class="stb" data-b="${k}" value="${e(b[k])}" oninput="seatSetB('${k}',this.value)">` : e(b[k]);
   h += `<table class="seat${ed ? ' ed' : ' view'}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
     <table class="seatb${ed ? ' ed' : ''}"><tbody>
       <tr><th>朝　勤</th><td colspan="2">${e(asa)}</td><th>夕　勤</th><td colspan="2">${e(yu)}</td></tr>
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" value="${e(b.asasoM)}" placeholder="${e(asoAuto)}" oninput="seatSetB('asasoM',this.value)">` : e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" data-b="asasoM" value="${e(b.asasoM)}" placeholder="${e(asoAuto)}" oninput="seatSetB('asasoM',this.value)">` : e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
     </tbody></table>`;
   if (ed) {
     h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button>${rec ? '<button type="button" class="del" onclick="seatResetDay()">戻す</button>' : ''}</div>
       <div class="seat-note">場所は「南」「北」などの字を押すと〇が付きます（1つの時間に1つ。もう一度押すと外れます）。時間（「朝礼後」などの字も可）・下の欄も書けます。直した表はこの日だけのもので、ほかの日の表は変わりません。朝勤・夕勤・献饌・朝のお掃除の時刻は自動です。</div>`;
   }
   h += `<div class="seat-msg2">${msg || ''}</div>`;
-  box.innerHTML = h;
+  box.dataset.k = ed ? seatCur + 'e' : ''; box.innerHTML = h;
   seatFitInfo(box);
   seatFitSone(box);
 }
@@ -4254,6 +4261,7 @@ function seatSetT(r, v) { if (seatDraft) seatDraft.rows[r].t = v; }
 function seatSetB(k, v) { if (seatDraft) seatDraft.bot[k] = v; }
 function seatSetC(r, k) { if (!seatDraft) return; const row = seatDraft.rows[r]; row.c = row.c === k ? '' : k; renderSeat(); }
 async function seatSave() {
+  { const bx = document.getElementById('seat-body'); if (bx && seatEdit && seatDraft && bx.dataset.k === seatCur + 'e') seatSyncDom(bx, seatDraft); }
   if (!seatDraft) return;
   const data = {
     // 保存するときは、時刻か〇のある行を上から詰めて15行に（空行は見るときに入れる。2026-12-10-7）
