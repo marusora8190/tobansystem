@@ -8458,7 +8458,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-1';
+const APP_FILE_VERSION = '2026-12-10-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8621,8 +8621,20 @@ async function renderSeatAdmPage() {
       seatAdm.data = {}; (data || []).forEach(r => { seatAdm.data[r.month] = Array.isArray(r.periods) ? r.periods : []; });
     } catch (e) { el.innerHTML = '<span style="color:#b3261e">読み込めませんでした（' + seatAdmEsc(e.message || e) + '）</span>'; return; }
   }
-  if (!seatAdm.draft) { seatAdm.draft = JSON.parse(JSON.stringify(seatAdm.data[seatAdm.m] || [])); seatAdm.dirty = false; }
+  if (!seatAdm.draft) { seatAdm.draft = seatAdmSpread(JSON.parse(JSON.stringify(seatAdm.data[seatAdm.m] || []))); seatAdm.dirty = false; }
   seatAdmDraw();
+}
+// 直すときは、時刻か〇のある行のすぐ下に空行を1つずつ入れて並べる（2026-12-10-2。利用者の希望。詰員の画面・⑧と同じ）。
+// 行の数は回数×2（bot.n。無いときは時刻の行が9行以上なら9回、ほかは8回）。保存するときは時刻か〇のある行を上から詰めて15行に（seatAdmSave）
+function seatAdmSpread(list) {
+  (list || []).forEach(p => {
+    const full = (p.rows || []).filter(x => x && (String(x.t || '').trim() || x.c)), rows = [];
+    full.forEach(x => { rows.push({ t: x.t || '', c: x.c || '' }); rows.push({ t: '', c: '' }); });
+    const n = Number(p.bot && p.bot.n), cnt = (n === 8 || n === 9) ? n : (full.length >= 9 ? 9 : 8);
+    while (rows.length < cnt * 2) rows.push({ t: '', c: '' });
+    p.rows = rows;
+  });
+  return list;
 }
 function seatAdmDraw(msgHtml) {
   const el = document.getElementById('seat-adm'); if (!el) return;
@@ -8633,7 +8645,7 @@ function seatAdmDraw(msgHtml) {
   if (!p) { el.innerHTML = h + '<div>この月の期間がありません。下で日を足してください。</div>' + seatAdmTools(null) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`; return; }
   h += `<div style="font-size:14px;margin-bottom:6px">${seatAdm.m}月 ${seatAdmEsc(seatAdmShort(p))} の表</div>`;  // 日の数字の欄は 2026-12-09-20 で外した（うっかり変えないため）
   let body = '';
-  for (let r = 0; r < 15; r++) {
+  for (let r = 0; r < Math.max(15, (p.rows || []).length); r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' };
     body += `<tr><td class="stm"><input type="text" class="stt" value="${seatAdmEsc(row.t)}" placeholder="：" oninput="seatAdmSet(${r},'t',this.value)"></td>` + SEAT_PLACES_ADM.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop"><button type="button" class="so${row.c === pi + '-0' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-0')">${pl[1]}</button><span class="sd">・</span><button type="button" class="so${row.c === pi + '-1' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-1')">${pl[2]}</button></td>`).join('') + '</tr>';
@@ -8661,7 +8673,7 @@ function seatAdmTools(p) {
 }
 function seatAdmMonth(v) {
   if (seatAdm.dirty && !confirm(`${seatAdm.m}月の直した中身を保存していません。保存せずに月を変えますか？`)) { seatAdmDraw(); return; }
-  seatAdm.m = Number(v); seatAdm.i = 0; seatAdm.draft = JSON.parse(JSON.stringify(seatAdm.data[seatAdm.m] || [])); seatAdm.dirty = false; seatAdmDraw();
+  seatAdm.m = Number(v); seatAdm.i = 0; seatAdm.draft = seatAdmSpread(JSON.parse(JSON.stringify(seatAdm.data[seatAdm.m] || []))); seatAdm.dirty = false; seatAdmDraw();
 }
 function seatAdmPer(k) { seatAdm.i = k; seatAdmDraw(); }
 function seatAdmCur() { return seatAdm.draft[seatAdm.i]; }
@@ -8679,7 +8691,7 @@ function seatAdmCopy() {
   const v = (document.getElementById('seat-adm-from') || {}).value; if (!v) return;
   const [mm, k] = v.split('-').map(Number), src = ((mm === seatAdm.m ? seatAdm.draft : seatAdm.data[mm]) || [])[k]; if (!src) return;
   if (!confirm(`今の表の時間・〇・下の欄を、${mm}月 ${seatAdmShort(src)} の中身に置きかえますか？（「保存する」を押すまでは保存されません）`)) return;
-  const p = seatAdmCur(); p.rows = JSON.parse(JSON.stringify(src.rows || [])); p.bot = JSON.parse(JSON.stringify(src.bot || {}));
+  const p = seatAdmCur(); p.rows = JSON.parse(JSON.stringify(src.rows || [])); p.bot = JSON.parse(JSON.stringify(src.bot || {})); seatAdmSpread([p]);
   seatAdm.dirty = true; seatAdmDraw('写しました。よければ「保存する」を押してください。');
 }
 function seatAdmAdd() {
@@ -8698,25 +8710,25 @@ function seatAdmDel() {
 }
 function seatAdmUndo() {
   if (seatAdm.dirty && !confirm('直した中身を捨てて、保存してある中身に戻しますか？')) return;
-  seatAdm.draft = JSON.parse(JSON.stringify(seatAdm.data[seatAdm.m] || [])); seatAdm.dirty = false; seatAdmDraw();
+  seatAdm.draft = seatAdmSpread(JSON.parse(JSON.stringify(seatAdm.data[seatAdm.m] || []))); seatAdm.dirty = false; seatAdmDraw();
 }
 async function seatAdmSave() {
   const list = seatAdm.draft || [];
   for (const p of list) {
     if (p.f !== p.t && p.f >= p.t) { seatAdmDraw(`<span style="color:#b3261e">${seatAdmShort(p)}の日は「から」を「まで」より前にしてください</span>`); return; }
-    p.rows = Array.from({ length: 15 }, (_, r) => {
-      const row = (p.rows || [])[r] || { t: '', c: '' }, v = String(row.t || '').trim();
-      return { t: (v === ':' || v === '：') ? '' : (seatAdmTime(v) || v), c: row.c || '' };
-    });
+    // 時刻か〇のある行を上から詰めて15行に（2026-12-10-2）
+    const packed = (p.rows || []).map(row => { const v = String((row && row.t) || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatAdmTime(v) || v), c: (row && row.c) || '' }; }).filter(x => x.t || x.c).slice(0, 15);
+    while (packed.length < 15) packed.push({ t: '', c: '' });
+    p.rows = packed;
     p.bot = p.bot || {}; Object.keys(p.bot).forEach(k => p.bot[k] = String(p.bot[k] || '').trim());
   }
   const singles = list.filter(p => p.f === p.t).map(p => p.f), dup = singles.find((d, k) => singles.indexOf(d) !== k);
   if (dup) { seatAdmDraw(`<span style="color:#b3261e">${dup}日が2つあります</span>`); return; }
   const cur = list[seatAdm.i]; list.sort((x, y) => seatAdmKey(x) - seatAdmKey(y));
   try {
-    const { error } = await sbClient.from('seat_tables').upsert({ month: seatAdm.m, periods: list, updated_at: new Date().toISOString() }, { onConflict: 'month' });
+    const { error } = await sbClient.from('seat_tables').upsert({ month: seatAdm.m, periods: JSON.parse(JSON.stringify(list)), updated_at: new Date().toISOString() }, { onConflict: 'month' });
     if (error) throw error;
-    seatAdm.data[seatAdm.m] = JSON.parse(JSON.stringify(list)); seatAdm.dirty = false; seatAdm.i = Math.max(0, list.indexOf(cur));
+    seatAdm.data[seatAdm.m] = JSON.parse(JSON.stringify(list)); seatAdmSpread(list); seatAdm.dirty = false; seatAdm.i = Math.max(0, list.indexOf(cur));
     seatAdmDraw('<span style="color:var(--accent-dark)">保存しました。</span>');
     seatDayDraw();  // 上のその日の表も出し直す
   } catch (e) { seatAdmDraw('<span style="color:#b3261e">保存できませんでした（' + seatAdmEsc(e.message || e) + '）</span>'); }
