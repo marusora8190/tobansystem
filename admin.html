@@ -8496,7 +8496,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-20';
+const APP_FILE_VERSION = '2026-12-10-21';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8687,7 +8687,11 @@ async function renderSeatAdmPage() {
 // 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
 // 字を書いたとき、Enter で好きな所で改行できる（2026-12-10。利用者の希望）。改行があればそのまま、無ければ今までどおり2文字・3文字ずつに分ける
 function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, ''); if (r.includes('\n')) return r; const t = r; if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
-function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; el.rows = Math.max(1, v.split('\n').length); }
+function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; seatTxAuto(el); }
+// 時間の欄（textarea.stt）は、書くたびに行の数と高さを字に合わせる（2026-12-10。改行やはみ出した字が隠れていたため）
+function seatTxAuto(el){ if (!el) return; el.rows = Math.max(1, String(el.value || '').split('\n').length); el.style.height = 'auto'; if (el.scrollHeight > el.clientHeight + 1) el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
+document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stt')) seatTxAuto(e.target); });
+
 // 直すときは、時刻か〇のある行のすぐ下に空行を1つずつ入れて並べる（2026-12-10-2。利用者の希望。詰員の画面・⑧と同じ）。
 // 行の数は回数×2（bot.n。無いときは時刻の行が9行以上なら9回、ほかは8回）。保存するときは時刻か〇のある行を上から詰めて15行に（seatAdmSave）
 function seatAdmSpread(list) {
@@ -8755,7 +8759,7 @@ function seatAdmDraw(msgHtml) {
       <tr><th>撤　饌</th><td colspan="2">${bi('tes')}</td><th>お掃除</th><td colspan="2">${bi('sou')}</td></tr>
       <tr><th>朝のお掃除</th><td colspan="2"><input type="text" class="stb" data-b="asasoM" value="${seatAdmEsc(String(b.asasoM || '').trim() || seatAdmAsaso(asa))}" data-auto="${seatAdmEsc(seatAdmAsaso(asa))}" placeholder="自動" oninput="seatAdmBot('asasoM',this.value)"></td><th>献　饌</th><td colspan="2" class="auto">${ken || '—'}</td></tr>
     </tbody></table></div>`;
-  el.dataset.k = (p ? seatAdm.m + '-' + seatAdm.i : ''); el.innerHTML = h + seatAdmTools(p) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`;
+  el.dataset.k = (p ? seatAdm.m + '-' + seatAdm.i : ''); el.innerHTML = h + seatAdmTools(p) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`; el.querySelectorAll('textarea.stt').forEach(seatTxAuto);
 }
 function seatAdmTools(p) {
   const opts = [];
@@ -8947,7 +8951,7 @@ function seatDayDraw(msg) {
       (rec ? '<div class="seat-btns"><button type="button" class="del" onclick="seatDayReset()">サンプルの表に戻す</button></div>' : '');
   }
   h += `<div class="seat-msg2">${msg || ''}</div>`;
-  el.dataset.k = (ed ? seatDay.cur + 'e' : ''); el.innerHTML = h;
+  el.dataset.k = (ed ? seatDay.cur + 'e' : ''); el.innerHTML = h; el.querySelectorAll('textarea.stt').forEach(seatTxAuto);
 }
 function seatDayStartEdit() {
   const day = seatDay.cur, [, m, d] = day.split('-').map(Number), list = seatAdm.data[m] || [], i = seatDayFind(list, d);
