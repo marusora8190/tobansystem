@@ -8479,7 +8479,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-12';
+const APP_FILE_VERSION = '2026-12-10-13';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8694,7 +8694,7 @@ function seatAdmSampleDraw() {
     el.innerHTML = h; return;
   }
   const [ky, km, kd] = String(kp.d).split('-').map(Number), wd = SEAT_WD_ADM[new Date(ky, km - 1, kd).getDay()];
-  h += `<div class="ss-note">${ky}年${km}月${kd}日(${wd})${seatAdmNames[kp.member_id] ? `　${seatAdmEsc(seatAdmNames[kp.member_id])}さん` : ''}の記録</div>`;
+  h += `<div class="ss-note">${kp.member_id ? `${ky}年${km}月${kd}日(${wd})${seatAdmNames[kp.member_id] ? `　${seatAdmEsc(seatAdmNames[kp.member_id])}さん` : ''}の記録` : `${km}月${kd}日に管理者が「サンプルとして保存」したもの`}</div>`;
   const rows = kp.data.rows.filter(r => r && (String(r.t || '').trim() || r.c));
   h += `<table class="ss"><thead><tr><th>時間</th><th>場所</th></tr></thead><tbody>${rows.map(r => {
     const [pi, oi] = String(r.c || '').split('-').map(Number), pl = SEAT_PLACES_ADM[pi], ch = pl ? pl[1 + oi] || '' : '';
@@ -8705,6 +8705,35 @@ function seatAdmSampleDraw() {
   h += `<div class="ss-note">撤饌 ${seatAdmEsc(b.tes || '—')}　お掃除 ${seatAdmEsc(b.sou || '—')}${b.asasoM ? `　朝のお掃除 ${seatAdmEsc(b.asasoM)}` : ''}${b.n ? `　${seatAdmEsc(b.n)}回` : ''}</div>`;
   if (cur) h += `<button type="button" class="btn" onclick="seatAdmSampleCopy()">左のひな形（${m}月 ${seatAdmEsc(seatAdmShort(cur))}）に写す</button>`;
   el.innerHTML = h;
+}
+// 「サンプルとして保存」（2026-12-10-13。利用者の希望）：左で直している期間の表を、その期間のサンプル（seat_period_keep）に上書きする。
+// 詰員さんの画面・⑧には、その日だけの表が無い日にこのサンプルが出る。記録の日は今日・記録した人は無し（管理者）にするので、
+// あとで誰かが今日より後の当番日の表を直すと、そちらが新しいサンプルになる。ひな形を保存済み（set）の期間は、サンプルが出るように印を外す（ひな形の中身はそのまま）
+async function seatAdmSaveSample() {
+  const el = document.getElementById('seat-adm'), p = seatAdmCur(); if (!p) return;
+  if (el && el.dataset.k === seatAdm.m + '-' + seatAdm.i) seatSyncDom(el, p);
+  const rows = (p.rows || []).map(row => { const v = String((row && row.t) || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatAdmTime(v) || v), c: (row && row.c) || '' }; }).filter(x => x.t || x.c).slice(0, 15);
+  if (!rows.length) { seatAdmDraw('<span style="color:#b3261e">時間か〇のある行がありません</span>'); return; }
+  while (rows.length < 15) rows.push({ t: '', c: '' });
+  const bot = {}; Object.keys(p.bot || {}).forEach(k => { const v = String(p.bot[k] || '').trim(); if (v) bot[k] = v; });
+  if (!confirm(`左の ${seatAdm.m}月 ${seatAdmShort(p)} の表を、この期間のサンプルとして保存しますか？\n詰員さんの画面では、その日だけの表が無い日にこのサンプルが出ます。`)) return;
+  const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  try {
+    const { error } = await sbClient.from('seat_period_keep').upsert({ month: seatAdm.m, f: p.f, t: p.t, d: today, member_id: null, data: { rows, bot }, updated_at: new Date().toISOString() }, { onConflict: 'month,f,t' });
+    if (error) throw error;
+    seatAdmKeep[seatAdm.m + '-' + p.f + '-' + p.t] = { month: seatAdm.m, f: p.f, t: p.t, d: today, member_id: null, data: { rows, bot } };
+    // ひな形を保存済みの期間は印を外す（保存してあるひな形の中身は変えない）
+    const saved = JSON.parse(JSON.stringify(seatAdm.data[seatAdm.m] || [])), sv = saved.find(x => x.f === p.f && x.t === p.t);
+    if (sv && sv.set) {
+      delete sv.set;
+      const r2 = await sbClient.from('seat_tables').upsert({ month: seatAdm.m, periods: saved, updated_at: new Date().toISOString() }, { onConflict: 'month' });
+      if (r2.error) throw r2.error;
+      seatAdm.data[seatAdm.m] = saved; delete p.set;
+    }
+    seatAdmSampleKey = p.f + '-' + p.t;
+    seatAdmDraw('<span style="color:var(--accent-dark)">サンプルとして保存しました。詰員さんの画面には、その日だけの表が無い日にこのサンプルが出ます。</span>');
+    seatDayDraw();
+  } catch (e) { seatAdmDraw('<span style="color:#b3261e">保存できませんでした（' + seatAdmEsc(e.message || e) + '）</span>'); }
 }
 function seatAdmSampleCopy() {
   const kp = seatAdmKeep[seatAdm.m + '-' + seatAdmSampleKey], p = seatAdmCur(); if (!kp || !p) return;
@@ -8738,7 +8767,7 @@ function seatAdmDraw(msgHtml) {
   { const kp = seatAdmKeepFor(seatAdm.m, (seatAdm.data[seatAdm.m] || []).find(x => x.f === p.f && x.t === p.t)), sv = (seatAdm.data[seatAdm.m] || []).find(x => x.f === p.f && x.t === p.t);
     let note;
     if (sv && sv.set) note = 'この期間はひな形を保存済みです。その日だけの表が無い日は、このひな形の表が出ます。';
-    else if (kp) { const [ky, km, kd] = String(kp.d).split('-').map(Number); note = `この期間はまだひな形を保存していないので、その日だけの表が無い日は、保管している ${ky}年${km}月${kd}日${seatAdmNames[kp.member_id] ? `（${seatAdmEsc(seatAdmNames[kp.member_id])}さん）` : ''}の記録が出ています。「保存する」を押すと、このひな形の表が出るようになります（保管の記録は消えます）。`; }
+    else if (kp) { const [ky, km, kd] = String(kp.d).split('-').map(Number); note = `この期間はまだひな形を保存していないので、その日だけの表が無い日は、${kp.member_id ? `保管している ${ky}年${km}月${kd}日${seatAdmNames[kp.member_id] ? `（${seatAdmEsc(seatAdmNames[kp.member_id])}さん）` : ''}の記録` : '右のサンプル（管理者が保存したもの）'}が出ています。「保存する」を押すと、このひな形の表が出るようになります（サンプルは消えます）。`; }
     else note = 'この期間はまだひな形を保存していません（保管している記録も無いので、このひな形の表が出ています）。「保存する」を押すと保存済みになります。';
     h += `<div style="font-size:12.5px;color:var(--text-muted);margin:-2px 0 8px;line-height:1.5">${note}</div>`; }  // 日の数字の欄は 2026-12-09-20 で外した（うっかり変えないため）
   let body = '';
@@ -8764,7 +8793,7 @@ function seatAdmDraw(msgHtml) {
 function seatAdmTools(p) {
   const opts = [];
   for (let mm = 1; mm <= 12; mm++) ((mm === seatAdm.m ? seatAdm.draft : (seatAdm.data[mm] || [])) || []).forEach((q, k) => { if (!(mm === seatAdm.m && k === seatAdm.i)) opts.push(`<option value="${mm}-${k}">${mm}月 ${seatAdmEsc(seatAdmShort(q))}</option>`); });
-  return `<div class="btn-row" style="margin-top:12px"><button class="btn btn-primary" onclick="seatAdmSave()">保存する</button><button class="btn" onclick="seatAdmUndo()">保存した中身に戻す</button></div>
+  return `<div class="btn-row" style="margin-top:12px"><button class="btn btn-primary" onclick="seatAdmSave()">保存する</button>${p ? '<button class="btn" style="border-color:#1a4fd6;color:#1a4fd6;font-weight:700" onclick="seatAdmSaveSample()">サンプルとして保存</button>' : ''}<button class="btn" onclick="seatAdmUndo()">保存した中身に戻す</button></div>
     <div class="sa-tools">${p ? `<select id="seat-adm-from" style="width:auto">${opts.join('')}</select><button class="btn" onclick="seatAdmCopy()">の中身を写す</button>` : ''}</div>
     <div class="sa-tools"><input type="text" id="seat-adm-add" inputmode="numeric" placeholder="日">日を<button class="btn" onclick="seatAdmAdd()">＋ 足す</button>${p ? `<button class="btn" style="color:#b3261e" onclick="seatAdmDel()">この${p.f === p.t ? '日' : '期間'}を消す</button>` : ''}</div>`;
 }
