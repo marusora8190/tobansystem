@@ -8461,7 +8461,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-6';
+const APP_FILE_VERSION = '2026-12-10-7';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8782,7 +8782,7 @@ function seatDayDraw(msg) {
   const rec = seatDay.rec[day], ed = seatDay.edit && seatDay.draft, who = seatDay.who[day] || { id: null, name: '' };
   const p = ed ? seatDay.draft : (rec || per);
   let h = `<div class="seat-pick"><input type="date" value="${day}" onchange="seatDayGo(this.value)"><button type="button" onclick="seatDayGo(seatDayYmd(new Date()))">今日</button></div>
-    <div class="seat-h">勤詰当番者メモ</div>
+    <!-- 題「勤詰当番者メモ」は 2026-12-10-7 で外した（利用者の希望。詰員の画面・⑧と同じ） -->
     <div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD_ADM[dt.getDay()]})</div>
     <div class="seat-tag">${who.name ? `当番：${seatAdmEsc(who.name)}さん` : '当番の人はまだいません'}${ed ? '　直しています' : ''}</div>`;
   if (!p) { el.innerHTML = h + '<div class="seat-msg">この日に当たるひな形の表がありません。</div>'; return; }
