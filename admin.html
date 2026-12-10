@@ -637,6 +637,7 @@
   .seatv .seat-btns button.pri { background: var(--accent-dark); color: #fff; border: 0; font-weight: 700; padding: 6px 18px; }
   .seatv .seat-btns button.del { color: #b3261e; border-color: #e3b4b4; }
   .seatv table.seat.ed input.stt { width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; letter-spacing: 0; font-family: inherit; min-height: 0; height: auto; margin: 0; box-shadow: none; }
+  .seat-cnt-adm { display: inline-flex; gap: 4px; margin-left: auto; } .seat-cnt-adm button { border: 1px solid #c9ced8; background: #fff; border-radius: 6px; padding: 3px 10px; font-size: 13px; color: var(--text-muted); cursor: pointer; } .seat-cnt-adm button.on { background: #1a4fd6; border-color: #1a4fd6; color: #fff; font-weight: 700; }  /* 「8回」「9回」（2026-12-10-9） */
   .seatv table.seat.ed textarea.stt[rows="2"], #seat-adm textarea.stt[rows="2"] { font-size: 10.5px !important; line-height: 1.05 !important; padding: 1px 0 !important; }  /* 2行・3行のときは字を小さく（2026-12-10-6） */
   .seatv table.seat.ed textarea.stt[rows="3"], #seat-adm textarea.stt[rows="3"] { font-size: 8.5px !important; line-height: 1.02 !important; padding: 0 !important; }
   .seatv table.seat.ed textarea.stt, #seat-adm textarea.stt { display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
@@ -8461,7 +8462,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-8';
+const APP_FILE_VERSION = '2026-12-10-9';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8642,6 +8643,11 @@ function seatAdmSpread(list) {
   });
   return list;
 }
+function seatAdmCount(n) {
+  const p = seatAdmCur(); if (!p || (n !== 8 && n !== 9)) return;
+  p.bot = p.bot || {}; if (Number(p.bot.n) === n) return;
+  p.bot.n = String(n); seatAdmSpread([p]); seatAdm.dirty = true; seatAdmDraw();
+}
 function seatAdmDraw(msgHtml) {
   const el = document.getElementById('seat-adm'); if (!el) return;
   const list = seatAdm.draft || []; if (seatAdm.i >= list.length) seatAdm.i = 0;
@@ -8649,7 +8655,9 @@ function seatAdmDraw(msgHtml) {
   let h = `<div class="sa-top"><select onchange="seatAdmMonth(this.value)" style="width:auto">${Array.from({length: 12}, (_, k) => `<option value="${k + 1}"${k + 1 === seatAdm.m ? ' selected' : ''}>${k + 1}月</option>`).join('')}</select>${seatAdm.dirty ? '<span style="color:#b3261e;font-size:13px">まだ保存していません</span>' : ''}</div>`;
   h += `<div class="sa-pers">${list.map((q, k) => `<button type="button" class="${k === seatAdm.i ? 'on' : ''}" onclick="seatAdmPer(${k})">${seatAdmEsc(seatAdmShort(q))}</button>`).join('')}</div>`;
   if (!p) { el.innerHTML = h + '<div>この月の期間がありません。下で日を足してください。</div>' + seatAdmTools(null) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`; return; }
-  h += `<div style="font-size:14px;margin-bottom:6px">${seatAdm.m}月 ${seatAdmEsc(seatAdmShort(p))} の表</div>`;  // 日の数字の欄は 2026-12-09-20 で外した（うっかり変えないため）
+  // 「8回」「9回」（2026-12-10-9。利用者の希望）：その期間の表の bot.n。選ぶと行の数（回数×2）を並べ直す。詰員の画面・⑧で記録の無い日に出すときもこの回数
+  const nN = Number(p.bot && p.bot.n), cntA = (nN === 8 || nN === 9) ? nN : ((p.rows || []).filter(x => x && (String(x.t || '').trim() || x.c)).length >= 9 ? 9 : 8);
+  h += `<div style="font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${seatAdm.m}月 ${seatAdmEsc(seatAdmShort(p))} の表<span class="seat-cnt-adm">${[8, 9].map(n => `<button type="button" class="${cntA === n ? 'on' : ''}" onclick="seatAdmCount(${n})">${n}回</button>`).join('')}</span></div>`;  // 日の数字の欄は 2026-12-09-20 で外した（うっかり変えないため）
   let body = '';
   for (let r = 0; r < Math.max(15, (p.rows || []).length); r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' };
