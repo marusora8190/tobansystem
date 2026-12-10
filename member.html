@@ -430,7 +430,7 @@
   .opx-tot { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
   .opx-tot > b { flex: 0 0 auto; min-width: 2.8em; font-size: 15px; padding-top: 3px; }
   /* =============================================
-     「座」（神殿奉仕着座場所控。2026-12-09〜）：あいさつの欄の真ん中の無地のところを押すと開く隠しボタン。
+     「座」（勤詰当番者メモ。2026-12-09〜）：あいさつの欄の真ん中の無地のところを押すと開く隠しボタン。
      詰員は見るだけ（中身は admin.html の「座」で直す。⑧青木手帳の「座」の期間の表と同じもの）
      ============================================= */
   .member-badge .seat-hot { flex: 1 1 auto; align-self: stretch; min-height: 44px; margin: 0 6px; -webkit-tap-highlight-color: transparent; cursor: default; }
@@ -887,11 +887,11 @@
   <div id="duty-rank-toast" class="duty-rank-toast"></div>
 
   <!-- 現場確認の担当者専用：題名「支障日申請」を押すと出る選択 -->
-  <!-- 「座」（神殿奉仕着座場所控）：あいさつの欄の真ん中の無地のところを押すと開く（隠しボタン。見るだけ。2026-12-09〜） -->
+  <!-- 「座」（勤詰当番者メモ）：あいさつの欄の真ん中の無地のところを押すと開く（隠しボタン。見るだけ。2026-12-09〜） -->
   <div id="seat-bg" class="op-menu-bg hidden"><!-- 外を押しても閉じない。右上の「閉じる」だけで閉じる（2026-12-09-11） -->
     <div class="seat-box">
       <button type="button" class="seat-x" onclick="closeSeat()">閉じる</button>
-      <div class="seat-h">神殿奉仕着座場所控</div>
+      <div class="seat-h">勤詰当番者メモ</div><!-- 題は 2026-12-10-5 で「勤詰当番者メモ」に（利用者の希望。それまでは「神殿奉仕着座場所控」） -->
       <div id="seat-body"></div>
     </div>
   </div>
@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-4';
+const APP_FILE_VERSION = '2026-12-10-5';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3941,7 +3941,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') warmLoginMember(); });
 
-// ===== 「座」（神殿奉仕着座場所控。2026-12-09〜） =====
+// ===== 「座」（勤詰当番者メモ。2026-12-09〜） =====
 // あいさつの欄の真ん中の無地のところ（.seat-hot）を押すと開く隠しボタン。詰員は見るだけ。
 // 中身は seat_tables（月ごとの期間の表。admin.html の「座」で直す。⑧青木手帳も marusora-roster でこれを写す）。
 // その日の当番の人は「✏ この日の表を直す」でその日だけの表を直せる（seat_days。その日の表があればそれを出す。2026-12-09-4〜）。
