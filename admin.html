@@ -665,6 +665,9 @@
   #seat-adm .sa-ari th { background: #f4f5fb; cursor: pointer; }
   #seat-adm .sa-ari .y { color: #1d7a3a; font-weight: 700; }
   #seat-adm .sa-ari .n { color: #b3261e; font-weight: 700; }
+  #seat-adm .sa-ari td { vertical-align: top; }
+  #seat-adm .sa-ari .tm { font-size: 12px; color: #1a4fd6; font-weight: 700; line-height: 1.35; margin-top: 2px; }
+  #seat-adm .sa-ari > div[style] + table { display: block; overflow-x: auto; max-width: 100%; }
   #seat-adm .sa-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
   #seat-adm .sa-tools input { width: 3em; text-align: center; font-size: 15px; padding: 2px; }
   #seat-adm .sa-tools .btn, #seat-adm .btn-row .btn { cursor: pointer; }
@@ -8488,7 +8491,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-15';
+const APP_FILE_VERSION = '2026-12-10-16';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8712,7 +8715,8 @@ function seatAdmDraw(msgHtml) {
   const ka = (mm, q) => !!seatAdmKeepFor(mm, q);
   h = `<details class="sa-ari"${seatAdm.ariOpen ? ' open' : ''} ontoggle="seatAdm.ariOpen=this.open"><summary>サンプルの有り無し（1年分）</summary><div style="color:var(--text-muted);margin-top:4px">有＝当番日の記録か管理者が保存したサンプルがある　無＝まだ無い（直す欄の表が出ます）。月を押すとその月に移ります。</div><table><tbody>${Array.from({length: 12}, (_, k) => k + 1).map(mm => {
     const ps = (mm === seatAdm.m ? seatAdm.draft : seatAdm.data[mm]) || [];
-    return `<tr><th onclick="seatAdmMonth(${mm})">${mm}月</th>${ps.map(q => { const y = ka(mm, q), lb = q.f === q.t ? q.f + '日' : (q.t <= 15 ? '前半' : q.f >= 16 ? '後半' : q.f + '〜' + q.t + '日'); return `<td>${lb} <span class="${y ? 'y' : 'n'}">${y ? '有' : '無'}</span></td>`; }).join('')}</tr>`;
+    return `<tr><th onclick="seatAdmMonth(${mm})">${mm}月</th>${ps.map(q => { const y = ka(mm, q), lb = q.f === q.t ? q.f + '日' : (q.t <= 15 ? '前半' : q.f >= 16 ? '後半' : q.f + '〜' + q.t + '日'); const kp = seatAdmKeepFor(mm, q), bb = (kp && kp.data && kp.data.bot) || q.bot || {};  // 撤饌・お掃除の時刻（2026-12-10-16。利用者の希望。サンプルが無い期間は直す欄の表の時刻）
+      return `<td>${lb} <span class="${y ? 'y' : 'n'}">${y ? '有' : '無'}</span><div class="tm">撤饌 ${seatAdmEsc(bb.tes || '—')}<br>お掃除 ${seatAdmEsc(bb.sou || '—')}</div></td>`; }).join('')}</tr>`;
   }).join('')}</tbody></table></details>` + h;
   h += `<div class="sa-pers">${list.map((q, k) => `<button type="button" class="${k === seatAdm.i ? 'on' : ''}" onclick="seatAdmPer(${k})">${seatAdmEsc(seatAdmShort(q))}<span class="ka${ka(seatAdm.m, q) ? '' : ' no'}">${ka(seatAdm.m, q) ? '有' : '無'}</span></button>`).join('')}</div>`;
   if (!p) { el.dataset.k = (p ? seatAdm.m + '-' + seatAdm.i : ''); el.innerHTML = h + '<div>この月の期間がありません。下で日を足してください。</div>' + seatAdmTools(null) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`; return; }
