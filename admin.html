@@ -637,6 +637,7 @@
   .seatv .seat-btns button.pri { background: var(--accent-dark); color: #fff; border: 0; font-weight: 700; padding: 6px 18px; }
   .seatv .seat-btns button.del { color: #b3261e; border-color: #e3b4b4; }
   .seatv table.seat.ed input.stt { width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; letter-spacing: 0; font-family: inherit; min-height: 0; height: auto; margin: 0; box-shadow: none; }
+  .seatv table.seat.ed textarea.stt, #seat-adm textarea.stt { display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
   .seatv table.seat.ed button.so { width: 1.6em; height: 1.6em; border-radius: 50%; border: 1.5px dashed #c9ced8; background: #fff; font: inherit; color: #222; padding: 0; cursor: pointer; }
   .seatv table.seat.ed button.so.on { border: 1.5px solid #1a4fd6; color: #fff; font-weight: 900; background: #2b8ad6; }
   .seatv table.seatb.ed { table-layout: fixed; }
@@ -8458,7 +8459,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-3';
+const APP_FILE_VERSION = '2026-12-10-4';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8624,6 +8625,9 @@ async function renderSeatAdmPage() {
   if (!seatAdm.draft) { seatAdm.draft = seatAdmSpread(JSON.parse(JSON.stringify(seatAdm.data[seatAdm.m] || []))); seatAdm.dirty = false; }
   seatAdmDraw();
 }
+// 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
+function seatTx2(v){ const t = String(v || '').replace(/\n/g, ''); if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
+function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; el.rows = Math.max(1, v.split('\n').length); }
 // 直すときは、時刻か〇のある行のすぐ下に空行を1つずつ入れて並べる（2026-12-10-2。利用者の希望。詰員の画面・⑧と同じ）。
 // 行の数は回数×2（bot.n。無いときは時刻の行が9行以上なら9回、ほかは8回）。保存するときは時刻か〇のある行を上から詰めて15行に（seatAdmSave）
 function seatAdmSpread(list) {
@@ -8647,7 +8651,7 @@ function seatAdmDraw(msgHtml) {
   let body = '';
   for (let r = 0; r < Math.max(15, (p.rows || []).length); r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' };
-    body += `<tr><td class="stm"><input type="text" class="stt" value="${seatAdmEsc(row.t)}" placeholder="：" oninput="seatAdmSet(${r},'t',this.value)"></td>` + SEAT_PLACES_ADM.map((pl, pi) =>
+    body += `<tr><td class="stm"><textarea class="stt" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatAdmSet(${r},'t',this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${seatAdmEsc(seatTx2(row.t))}</textarea></td>` + SEAT_PLACES_ADM.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop"><button type="button" class="so${row.c === pi + '-0' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-0')">${pl[1]}</button><span class="sd">・</span><button type="button" class="so${row.c === pi + '-1' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-1')">${pl[2]}</button></td>`).join('') + '</tr>';
   }
   const b = p.bot || {}, c = chotomeTimesData[seatAdm.m] || {}, first = p.f <= 15;
@@ -8784,7 +8788,7 @@ function seatDayDraw(msg) {
   for (let r = 0; r < 15; r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' }, t = String(row.t || '').trim();
     const hide = !ed && !seatDay.empty && !t && !row.c;
-    const tm = ed ? `<input type="text" class="stt" value="${seatAdmEsc(row.t || '')}" placeholder="：" oninput="seatDaySetT(${r},this.value)">`
+    const tm = ed ? `<textarea class="stt" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatDaySetT(${r},this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${seatAdmEsc(seatTx2(row.t))}</textarea>`
       : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? seatAdmEsc(t) : `<span class="tx${[...t].length > 3 ? ' l' : ''}">${seatDayTx(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatDaySetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;

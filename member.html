@@ -485,6 +485,7 @@
   #seat-bg .seat-btns button.del { color: #b3261e; border-color: #e3b4b4; }
   #seat-bg table.seat.ed input.stt, #seat-bg table.seatb.ed input.stb { letter-spacing: 0; font-family: inherit; min-height: 0; height: auto; margin: 0; box-shadow: none; }
   #seat-bg table.seat.ed input.stt { width: 3.6em; }
+  #seat-bg table.seat.ed textarea.stt { display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
   #seat-bg .seat-note { font-size: 12px; color: var(--text-muted); margin: 8px 4px 0; line-height: 1.5; }
   #seat-bg .seat-msg2 { text-align: center; font-size: 13px; min-height: 18px; margin-top: 6px; }
   /* 2026-12-10-6〜：見るときの形を⑧青木手帳の「座」と同じに（利用者の希望） */
@@ -1304,7 +1305,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-8';
+const APP_FILE_VERSION = '2026-12-10-9';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4042,6 +4043,9 @@ function seatFind(list, d) {
   if (i < 0) i = list.findIndex(p => p.f !== p.t && d >= p.f && d <= p.t);
   return i;
 }
+// 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
+function seatTx2(v){ const t = String(v || '').replace(/\n/g, ''); if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
+function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; el.rows = Math.max(1, v.split('\n').length); }
 function seatTxLines(t) {
   const a = [...String(t)]; if (a.length <= 3) return opEsc(t);
   const out = [opEsc(a.slice(0, 2).join(''))];
@@ -4134,7 +4138,7 @@ function renderSeat(msg) {
     if (under) { body += '<tr class="semp sund"></tr>'; continue; }  // 上の時刻の行と1つのマス
     const rs = (!ed && r >= 0 && order[k + 1] === -1) ? ' rowspan="2"' : '';
     const hide = !ed && !t && !row.c;
-    const tm = ed ? `<input type="text" class="stt" value="${opEsc(row.t || '')}" placeholder="：" oninput="seatSetT(${r},this.value)">`
+    const tm = ed ? `<textarea class="stt" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatSetT(${r},this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
       : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx${[...t].length > 3 ? ' l' : ''}">${seatTxLines(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatSetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
