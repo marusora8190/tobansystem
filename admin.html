@@ -639,6 +639,7 @@
   .seatv table.seat.ed input.stt { width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; letter-spacing: 0; font-family: inherit; min-height: 0; height: auto; margin: 0; box-shadow: none; }
   .seat-cnt-adm { display: inline-flex; gap: 4px; margin-left: auto; } .seat-cnt-adm button { border: 1px solid #c9ced8; background: #fff; border-radius: 6px; padding: 3px 10px; font-size: 13px; color: var(--text-muted); cursor: pointer; } .seat-cnt-adm button.on { background: #1a4fd6; border-color: #1a4fd6; color: #fff; font-weight: 700; }  /* 「8回」「9回」（2026-12-10-9） */
   .seatv table.seat.ed textarea.stt[rows="2"], #seat-adm textarea.stt[rows="2"] { font-size: 10.5px !important; line-height: 1.05 !important; padding: 1px 0 !important; }  /* 2行・3行のときは字を小さく（2026-12-10-6） */
+  .seatv table.seat.ed textarea.stt[rows="4"], #seat-adm textarea.stt[rows="4"], .seatv table.seat.ed textarea.stt[rows="5"], #seat-adm textarea.stt[rows="5"], .seatv table.seat.ed textarea.stt[rows="6"], #seat-adm textarea.stt[rows="6"] { font-size: 7px !important; line-height: 1 !important; padding: 0 !important; }
   .seatv table.seat.ed textarea.stt[rows="3"], #seat-adm textarea.stt[rows="3"] { font-size: 8.5px !important; line-height: 1.02 !important; padding: 0 !important; }
   .seatv table.seat.ed textarea.stt, #seat-adm textarea.stt { display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
   .seatv table.seat.ed button.so { width: 1.6em; height: 1.6em; border-radius: 50%; border: 1.5px dashed #c9ced8; background: #fff; font: inherit; color: #222; padding: 0; cursor: pointer; }
@@ -8495,7 +8496,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-18';
+const APP_FILE_VERSION = '2026-12-10-19';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8684,7 +8685,8 @@ async function renderSeatAdmPage() {
   seatAdmDraw();
 }
 // 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
-function seatTx2(v){ const t = String(v || '').replace(/\n/g, ''); if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
+// 字を書いたとき、Enter で好きな所で改行できる（2026-12-10。利用者の希望）。改行があればそのまま、無ければ今までどおり2文字・3文字ずつに分ける
+function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, ''); if (r.includes('\n')) return r; const t = r; if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
 function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; el.rows = Math.max(1, v.split('\n').length); }
 // 直すときは、時刻か〇のある行のすぐ下に空行を1つずつ入れて並べる（2026-12-10-2。利用者の希望。詰員の画面・⑧と同じ）。
 // 行の数は回数×2（bot.n。無いときは時刻の行が9行以上なら9回、ほかは8回）。保存するときは時刻か〇のある行を上から詰めて15行に（seatAdmSave）
@@ -8707,7 +8709,7 @@ function seatAdmCount(n) {
 // 描き直す前に、画面の欄に書いてある字を下書きに読み取る（2026-12-10。日本語の変換中に〇などを押すと、書いたばかりの字が入らずに消えることがあったため）
 function seatSyncDom(box, dr){
   if (!box || !dr) return;
-  box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = x.value.replace(/\n/g, ''); });
+  box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = seatTx2(x.value); });
   box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = x.value; });
 }
 function seatAdmDraw(msgHtml) {
@@ -8737,7 +8739,7 @@ function seatAdmDraw(msgHtml) {
   let body = '';
   for (let r = 0; r < Math.max(15, (p.rows || []).length); r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' };
-    body += `<tr><td class="stm"><textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatAdmSet(${r},'t',this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${seatAdmEsc(seatTx2(row.t))}</textarea></td>` + SEAT_PLACES_ADM.map((pl, pi) =>
+    body += `<tr><td class="stm"><textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatAdmSet(${r},'t',this.value)" onblur="seatTxFix(this)">${seatAdmEsc(seatTx2(row.t))}</textarea></td>` + SEAT_PLACES_ADM.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop"><button type="button" class="so${row.c === pi + '-0' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-0')">${pl[1]}</button><span class="sd">・</span><button type="button" class="so${row.c === pi + '-1' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-1')">${pl[2]}</button></td>`).join('') + '</tr>';
   }
   if (seatAdm.m === 12 && p.f === 31 && p.t === 31) body += seatAdmNyRow(p.bot, true, 'seatAdmBot', 'seatAdmNy', false);
@@ -8866,12 +8868,9 @@ function seatDayFind(list, d) {
   if (i < 0) i = list.findIndex(p => p.f !== p.t && d >= p.f && d <= p.t);
   return i;
 }
-function seatDayTx(t) {
-  const a = [...String(t)]; if (a.length <= 3) return seatAdmEsc(t);
-  const out = [seatAdmEsc(a.slice(0, 2).join(''))];
-  for (let i = 2; i < a.length; i += 3) out.push(seatAdmEsc(a.slice(i, i + 3).join('')));
-  return out.join('<br>');
-}
+function seatDayTx(t) { return seatTx2(t).split('\n').map(x => seatAdmEsc(x)).join('<br>'); }
+// 字の大きさ：いちばん長い行の字の数と行の数に合わせて小さくする（2026-12-10。利用者の希望）
+function seatTxSt(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => [...x].length)), n = L.length; if (n === 1 && w <= 3) return ''; const em = Math.max(.34, Math.min(.8, 1.9 / Math.max(w, 2.4), 1.9 / Math.max(n, 2.4))); return ` style="font-size:${em.toFixed(3)}em"`; }
 async function seatDayOpen() { if (!seatDay.cur) seatDay.cur = seatDayYmd(new Date()); await seatAdmLoadKeep(); await seatDayGo(seatDay.cur); }
 async function seatDayGo(day) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day || '')) return;
@@ -8917,8 +8916,8 @@ function seatDayDraw(msg) {
   for (let r = 0; r < 15; r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' }, t = String(row.t || '').trim();
     const hide = !ed && !seatDay.empty && !t && !row.c;
-    const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatDaySetT(${r},this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${seatAdmEsc(seatTx2(row.t))}</textarea>`
-      : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? seatAdmEsc(t) : `<span class="tx${[...t].length > 3 ? ' l' : ''}">${seatDayTx(t)}</span>`;
+    const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatDaySetT(${r},this.value)" onblur="seatTxFix(this)">${seatAdmEsc(seatTx2(row.t))}</textarea>`
+      : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? seatAdmEsc(t) : `<span class="tx"${seatTxSt(t)}>${seatDayTx(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatDaySetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
     const non = pi => (!ed && seatDay.only && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : '';

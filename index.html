@@ -490,6 +490,7 @@
   #seat-bg table.seat tr.sny .nyd { display: block; font-size: 11px; color: #b3261e; font-weight: 700; line-height: 1.1; }
   #seat-bg table.seat.ed tr.sny input.stb { width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; font-family: inherit; margin: 0; box-shadow: none; }
   #seat-bg table.seat.ed textarea.stt[rows="2"] { font-size: 10.5px !important; line-height: 1.05 !important; padding: 1px 0 !important; }  /* 2行・3行のときは字を小さくして行の高さをあまり変えない（2026-12-10-11） */
+  #seat-bg table.seat.ed textarea.stt[rows="4"], #seat-bg table.seat.ed textarea.stt[rows="5"], #seat-bg table.seat.ed textarea.stt[rows="6"] { font-size: 7px !important; line-height: 1 !important; padding: 0 !important; }
   #seat-bg table.seat.ed textarea.stt[rows="3"] { font-size: 8.5px !important; line-height: 1.02 !important; padding: 0 !important; }
   #seat-bg table.seat.ed textarea.stt { display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
   #seat-bg .seat-note { font-size: 12px; color: var(--text-muted); margin: 8px 4px 0; line-height: 1.5; }
@@ -1311,7 +1312,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-14';
+const APP_FILE_VERSION = '2026-12-10-15';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4061,14 +4062,12 @@ function seatFind(list, d) {
   return i;
 }
 // 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
-function seatTx2(v){ const t = String(v || '').replace(/\n/g, ''); if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
+// 字を書いたとき、Enter で好きな所で改行できる（2026-12-10。利用者の希望）。改行があればそのまま、無ければ今までどおり2文字・3文字ずつに分ける
+function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, ''); if (r.includes('\n')) return r; const t = r; if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
 function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; el.rows = Math.max(1, v.split('\n').length); }
-function seatTxLines(t) {
-  const a = [...String(t)]; if (a.length <= 3) return opEsc(t);
-  const out = [opEsc(a.slice(0, 2).join(''))];
-  for (let i = 2; i < a.length; i += 3) out.push(opEsc(a.slice(i, i + 3).join('')));
-  return out.join('<br>');
-}
+function seatTxLines(t) { return seatTx2(t).split('\n').map(x => opEsc(x)).join('<br>'); }
+// 字の大きさ：いちばん長い行の字の数と行の数に合わせて小さくする（2026-12-10。利用者の希望）
+function seatTxSt(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => [...x].length)), n = L.length; if (n === 1 && w <= 3) return ''; const em = Math.max(.34, Math.min(.8, 1.9 / Math.max(w, 2.4), 1.9 / Math.max(n, 2.4))); return ` style="font-size:${em.toFixed(3)}em"`; }
 async function openSeat() {
   if (!currentMember) return;
   document.getElementById('seat-bg').classList.remove('hidden');
@@ -4124,7 +4123,7 @@ function seatToggleOnly() { seatOnlyOn = !seatOnlyOn; renderSeat(); }
 // 描き直す前に、画面の欄に書いてある字を下書きに読み取る（2026-12-10。日本語の変換中に〇などを押すと、書いたばかりの字が入らずに消えることがあったため）
 function seatSyncDom(box, dr){
   if (!box || !dr) return;
-  box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = x.value.replace(/\n/g, ''); });
+  box.querySelectorAll('textarea.stt[data-r]').forEach(x => { const r = Number(x.dataset.r); if (dr.rows && dr.rows[r]) dr.rows[r].t = seatTx2(x.value); });
   box.querySelectorAll('input.stb[data-b]').forEach(x => { dr.bot = dr.bot || {}; dr.bot[x.dataset.b] = x.value; });
 }
 function renderSeat(msg) {
@@ -4164,8 +4163,8 @@ function renderSeat(msg) {
     if (under) { body += '<tr class="semp sund"></tr>'; continue; }  // 上の時刻の行と1つのマス
     const rs = (!ed && r >= 0 && order[k + 1] === -1) ? ' rowspan="2"' : '';
     const hide = !ed && !t && !row.c;
-    const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatSetT(${r},this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
-      : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx${[...t].length > 3 ? ' l' : ''}">${seatTxLines(t)}</span>`;
+    const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatSetT(${r},this.value)" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
+      : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx"${seatTxSt(t)}>${seatTxLines(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatSetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
     body += `<tr${hide ? ' class="semp"' : ''}><td${rs} class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) => {
