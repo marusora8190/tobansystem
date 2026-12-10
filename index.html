@@ -1279,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-09-38';
+const APP_FILE_VERSION = '2026-12-10-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4005,7 +4005,9 @@ function seatAsaso(asa) {
 function seatPm24(v) { const t = seatTime(v); if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h >= 1 && h < 12 ? h + 12 : h) + ':' + pad2(m); }
 // その日に当たる期間（1日だけの期間が先、なければ前半・後半）
 // ⑧と同じ参考の表（2026-12-09-27。利用者の希望）：その日の記録が無いとき、同じ月・同じ期間のいちばん新しい記録を出す。
-// ⑧が seat_extra の seat_ref に入れて送ってくる（marusora-push version 2）。seat_extra が読めるのは青木さんだけなので、ほかの人は今までどおり期間の表
+// ⑧が seat_extra の seat_ref に入れて送ってくる（marusora-push version 2）。
+// 2026-12-10〜（marusora-push version 4。利用者の希望）：seat_ref は seat_osagari にも入るので、青木さん以外の詰員も、同じ月・同じ期間の青木さんのいちばん新しい記録を見る
+// （例 12月27日の記録 → 12月16日〜31日の当番の人。26日は別の期間なので26日の表のまま。その期間に記録が無ければ期間の表）。自分の日の表（seat_days）があればそちらが先
 function seatRefFor(m, i) {
   const r = i >= 0 && seatExtra && seatExtra.seat_ref && seatExtra.seat_ref[m + '-' + i];
   return (r && r.data && Array.isArray(r.data.rows)) ? r.data : null;
@@ -4049,6 +4051,7 @@ async function openSeat() {
       try { const ex = await sbClient.from('app_settings').select('value').eq('key', 'seat_extra').maybeSingle(); if (ex.data && ex.data.value) seatExtra = JSON.parse(ex.data.value); } catch (e) { seatExtra = null; }
     } else {
       // 青木さん以外は「お下り」と「○日 ○下り目」だけ（油量は出さない。2026-12-09-35。利用者の希望）。お下りは seat_osagari（member_select_seat_osagari。⑧が marusora-push で送る）
+      // seat_osagari には参考の表 seat_ref も入っている（2026-12-10〜。seatRefFor で使う）
       try { const ex = await sbClient.from('app_settings').select('value').eq('key', 'seat_osagari').maybeSingle(); seatExtra = (ex.data && ex.data.value) ? JSON.parse(ex.data.value) : {}; } catch (e) { seatExtra = {}; }
     }
     seatDayRec = {};
@@ -4075,7 +4078,7 @@ function renderSeat(msg) {
   const [y, m, d] = seatCur.split('-').map(Number), dt = new Date(y, m - 1, d);
   const list = (seatTables && seatTables[m]) || [], i = seatFind(list, d), per = i >= 0 ? list[i] : null;
   const rec = seatDayRec[seatCur], ed = seatEdit && seatDraft;
-  const p = ed ? seatDraft : (rec || seatRefFor(m, i) || per);  // 記録が無い日は、⑧と同じ参考の表（青木さんだけ。2026-12-09-27）
+  const p = ed ? seatDraft : (rec || seatRefFor(m, i) || per);  // 記録が無い日は、⑧と同じ参考の表（2026-12-09-27。2026-12-10〜は青木さん以外も）
   const mine = seatMyDays.includes(seatCur);
   // 直せるのは、その日（当番の当日）と、その日が過ぎてから自分の次の当番日が決定されるまで（2026-12-09-13。利用者の希望。前もっては直せない）。
   // データベースでも、今日より先の日は書けないように守っている（seat_days の member_write_own_seat_days）。管理者は admin.html で制限なし
