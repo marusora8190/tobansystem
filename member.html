@@ -485,6 +485,10 @@
   #seat-bg .seat-btns button.del { color: #b3261e; border-color: #e3b4b4; }
   #seat-bg table.seat.ed input.stt, #seat-bg table.seatb.ed input.stb { letter-spacing: 0; font-family: inherit; min-height: 0; height: auto; margin: 0; box-shadow: none; }
   #seat-bg table.seat.ed input.stt { width: 3.6em; }
+  /* 12月31日の表のいちばん下の「1/1」の行（2026-12-10-14。利用者の希望） */
+  #seat-bg table.seat tr.sny td { border-top: 2px solid #4a4f58; }
+  #seat-bg table.seat tr.sny .nyd { display: block; font-size: 11px; color: #b3261e; font-weight: 700; line-height: 1.1; }
+  #seat-bg table.seat.ed tr.sny input.stb { width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; font-family: inherit; margin: 0; box-shadow: none; }
   #seat-bg table.seat.ed textarea.stt[rows="2"] { font-size: 10.5px !important; line-height: 1.05 !important; padding: 1px 0 !important; }  /* 2行・3行のときは字を小さくして行の高さをあまり変えない（2026-12-10-11） */
   #seat-bg table.seat.ed textarea.stt[rows="3"] { font-size: 8.5px !important; line-height: 1.02 !important; padding: 0 !important; }
   #seat-bg table.seat.ed textarea.stt { display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
@@ -1307,7 +1311,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-13';
+const APP_FILE_VERSION = '2026-12-10-14';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4172,6 +4176,18 @@ function renderSeat(msg) {
       return `<td${rs} class="spl${pn}">${pl[0]}</td><td${rs} class="sop${pn}">${inner}</td>`;
     }).join('') + '</tr>';
   }
+  // 12月31日の当番の人が1月1日の朝に1回だけ当たる分（2026-12-10-14。利用者の希望）：bot.nyT（時刻）・bot.nyC（場所）。
+  // 12月31日を直すときはいつも出し、見るときは書いてあるときだけ出す（無い年もある）
+  { const nb = p.bot || {}, nyT = String(nb.nyT || '').trim(), nyC = nb.nyC || '';
+    if (ed ? (m === 12 && d === 31) : (nyT || nyC)) {
+      const tmN = ed ? `<span class="nyd">1/1</span><input type="text" class="stb" data-b="nyT" value="${opEsc(nb.nyT || '')}" placeholder="：" oninput="seatSetB('nyT',this.value)">` : `<span class="nyd">1/1</span>${opEsc(nyT) || '<span class="nc">：</span>'}`;
+      body += `<tr class="sny"><td class="stm">${tmN}</td>` + SEAT_PLACES.map((pl, pi) => {
+        const has = nyC.startsWith(pi + '-'), pn = (!ed && seatOnlyOn && !has) ? ' pnon' : '', ch = has ? pl[1 + Number(nyC.split('-')[1])] || '' : '';
+        const so = (oi, nm) => ed ? `<button type="button" class="so${nyC === pi + '-' + oi ? ' on' : ''}" onclick="seatSetNy('${pi}-${oi}')">${nm}</button>` : `<span class="so${nyC === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
+        const inner = (!ed && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>` : `${so(0, pl[1])}<span class="sd">・</span>${so(1, pl[2])}`;
+        return `<td class="spl${pn}">${pl[0]}</td><td class="sop${pn}">${inner}</td>`;
+      }).join('') + '</tr>';
+    } }
   const b = p.bot || {}, c = seatCho[m];
   const asa = (c && seatTime(d <= 15 ? c.am_first : c.am_second)) || b.asa || '';
   const yu = (c && seatPm24(d <= 15 ? c.pm_first : c.pm_second)) || b.yu || '';
@@ -4259,6 +4275,7 @@ function seatStartEdit() {
 function seatCancel() { seatEdit = false; seatDraft = null; renderSeat(); }
 function seatSetT(r, v) { if (seatDraft) seatDraft.rows[r].t = v; }
 function seatSetB(k, v) { if (seatDraft) seatDraft.bot[k] = v; }
+function seatSetNy(k) { if (!seatDraft) return; const bx = document.getElementById('seat-body'); if (bx) seatSyncDom(bx, seatDraft); seatDraft.bot = seatDraft.bot || {}; seatDraft.bot.nyC = seatDraft.bot.nyC === k ? '' : k; renderSeat(); }
 function seatSetC(r, k) { if (!seatDraft) return; const row = seatDraft.rows[r]; row.c = row.c === k ? '' : k; renderSeat(); }
 async function seatSave() {
   { const bx = document.getElementById('seat-body'); if (bx && seatEdit && seatDraft && bx.dataset.k === seatCur + 'e') seatSyncDom(bx, seatDraft); }
@@ -4269,6 +4286,7 @@ async function seatSave() {
       while (a.length < 15) a.push({ t: '', c: '' }); return a; })(),
     bot: Object.fromEntries(Object.entries(seatDraft.bot || {}).map(([k, v]) => [k, String(v || '').trim()])),
   };
+  if (data.bot.nyT) data.bot.nyT = seatTime(data.bot.nyT) || data.bot.nyT;  // 1/1の朝の時刻（2026-12-10-14）
   const old = seatDayRec[seatCur]; if (old && old.memo) data.memo = JSON.parse(JSON.stringify(old.memo));  // ⑧の拡大で書いたﾒﾓは残す（2026-12-10-6）
   try {
     const { error } = await sbClient.from('seat_days').upsert({ duty_date: seatCur, member_id: currentMember.id, data, updated_at: new Date().toISOString() }, { onConflict: 'duty_date' });

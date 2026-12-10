@@ -654,6 +654,10 @@
   #seat-adm .sa-pers { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   #seat-adm .sa-pers button { border: 1px solid var(--border-strong); background: #fff; border-radius: 16px; padding: 4px 12px; font-size: 14px; font-weight: 700; color: var(--accent-dark); cursor: pointer; }
   #seat-adm .sa-pers button.on { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); }
+  /* 12月31日の表の「1/1」の行（2026-12-10-18） */
+  table.seat tr.sny td { border-top: 2px solid #4a4f58; }
+  table.seat tr.sny .nyd { display: block; font-size: 11px; color: #b3261e; font-weight: 700; line-height: 1.1; }
+  table.seat.ed tr.sny input.stb { width: 3.6em; text-align: center; color: #1a4fd6; font-weight: 700; }
   /* サンプルの有り無し（2026-12-10-15。利用者の希望） */
   #seat-adm .sa-pers button .ka { font-size: 11px; margin-left: 4px; padding: 0 5px; border-radius: 8px; background: #e3f4e8; color: #1d7a3a; }
   #seat-adm .sa-pers button .ka.no { background: #fde8e6; color: #b3261e; }
@@ -8491,7 +8495,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-17';
+const APP_FILE_VERSION = '2026-12-10-18';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8736,6 +8740,7 @@ function seatAdmDraw(msgHtml) {
     body += `<tr><td class="stm"><textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatAdmSet(${r},'t',this.value.replace(/\n/g,''))" onblur="seatTxFix(this)">${seatAdmEsc(seatTx2(row.t))}</textarea></td>` + SEAT_PLACES_ADM.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop"><button type="button" class="so${row.c === pi + '-0' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-0')">${pl[1]}</button><span class="sd">・</span><button type="button" class="so${row.c === pi + '-1' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-1')">${pl[2]}</button></td>`).join('') + '</tr>';
   }
+  if (seatAdm.m === 12 && p.f === 31 && p.t === 31) body += seatAdmNyRow(p.bot, true, 'seatAdmBot', 'seatAdmNy', false);
   const b = p.bot || {}, c = chotomeTimesData[seatAdm.m] || {}, first = p.f <= 15;
   const asa = seatAdmTime(first ? c.amFirst : c.amSecond);
   const yu0 = seatAdmTime(first ? c.pmFirst : c.pmSecond); let yu = yu0;
@@ -8807,7 +8812,7 @@ async function seatAdmSave() {
     const packed = (p.rows || []).map(row => { const v = String((row && row.t) || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatAdmTime(v) || v), c: (row && row.c) || '' }; }).filter(x => x.t || x.c).slice(0, 15);
     while (packed.length < 15) packed.push({ t: '', c: '' });
     p.rows = packed;
-    p.bot = p.bot || {}; Object.keys(p.bot).forEach(k => p.bot[k] = String(p.bot[k] || '').trim());
+    p.bot = p.bot || {}; Object.keys(p.bot).forEach(k => p.bot[k] = String(p.bot[k] || '').trim()); if (p.bot.nyT) p.bot.nyT = seatAdmTime(p.bot.nyT) || p.bot.nyT;
   }
   // 変えた期間と、今出している期間を、その期間のサンプル（seat_period_keep）にする（2026-12-10-14。記録の日は今日・記録した人は無し＝管理者）
   const canon = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((a, kk) => (a[kk] = v[kk], a), {}) : v);
@@ -8883,6 +8888,18 @@ async function seatDayGo(day) {
   } catch (e) { /* 読めなくても、ひな形の表は出す */ }
   seatDayDraw();
 }
+// 12月31日の表のいちばん下の「1/1」の行（2026-12-10-18。利用者の希望）：12月31日の当番の人が1月1日の朝に1回だけ当たる分。
+// 時刻は bot.nyT、場所は bot.nyC（'場所-どちら'）。直すときはいつも出し、見るときは書いてあるときだけ（無い年もある）。詰員の画面・⑧と同じ
+function seatAdmNyRow(b, ed, setB, setNy, only) {
+  const nyT = String((b && b.nyT) || '').trim(), nyC = (b && b.nyC) || '';
+  if (!ed && !nyT && !nyC) return '';
+  const tm = ed ? `<span class="nyd">1/1</span><input type="text" class="stb" data-b="nyT" value="${seatAdmEsc((b && b.nyT) || '')}" placeholder="：" oninput="${setB}('nyT',this.value)">` : `<span class="nyd">1/1</span>${seatAdmEsc(nyT) || '<span class="nc">：</span>'}`;
+  const so = (pi, oi, nm) => ed ? `<button type="button" class="so${nyC === pi + '-' + oi ? ' on' : ''}" onclick="${setNy}('${pi}-${oi}')">${nm}</button>` : `<span class="so${nyC === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
+  const non = pi => (!ed && only && !nyC.startsWith(pi + '-')) ? ' pnon' : '';
+  return `<tr class="sny"><td class="stm">${tm}</td>` + SEAT_PLACES_ADM.map((pl, pi) => `<td class="spl${non(pi)}">${pl[0]}</td><td class="sop${non(pi)}">${so(pi, 0, pl[1])}<span class="sd">・</span>${so(pi, 1, pl[2])}</td>`).join('') + '</tr>';
+}
+function seatDayNy(k) { if (!seatDay.draft) return; const el = document.getElementById('seat-day'); if (el) seatSyncDom(el, seatDay.draft); const b = seatDay.draft.bot = seatDay.draft.bot || {}; b.nyC = b.nyC === k ? '' : k; seatDayDraw(); }
+function seatAdmNy(k) { const p = seatAdmCur(); if (!p) return; const el = document.getElementById('seat-adm'); if (el) seatSyncDom(el, p); const b = p.bot = p.bot || {}; b.nyC = b.nyC === k ? '' : k; seatAdm.dirty = true; seatAdmDraw(); }
 function seatDayDraw(msg) {
   const el = document.getElementById('seat-day'); if (!el || !seatDay.cur) return;
   if (seatDay.edit && seatDay.draft && el.dataset.k === seatDay.cur + 'e') seatSyncDom(el, seatDay.draft);
@@ -8908,6 +8925,7 @@ function seatDayDraw(msg) {
     body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${tm}</td>` + SEAT_PLACES_ADM.map((pl, pi) =>
       `<td class="spl${non(pi)}">${pl[0]}</td><td class="sop${non(pi)}">${so(pi, 0, pl[1])}<span class="sd">・</span>${so(pi, 1, pl[2])}</td>`).join('') + '</tr>';
   }
+  body += seatAdmNyRow(p.bot, ed && m === 12 && d === 31, 'seatDaySetB', 'seatDayNy', seatDay.only);
   const b = p.bot || {}, c = chotomeTimesData[m] || {}, first = d <= 15;
   const asa = seatAdmTime(first ? c.amFirst : c.amSecond) || b.asa || '';
   const yu0 = seatAdmTime(first ? c.pmFirst : c.pmSecond); let yu = b.yu || '';
@@ -8952,6 +8970,7 @@ async function seatDaySave() {
     rows: seatDay.draft.rows.map(r => { const v = String(r.t || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatAdmTime(v) || v), c: r.c || '' }; }),
     bot: Object.fromEntries(Object.entries(seatDay.draft.bot || {}).map(([k, v]) => [k, String(v || '').trim()])),
   };
+  if (data.bot.nyT) data.bot.nyT = seatAdmTime(data.bot.nyT) || data.bot.nyT;  // 1/1の朝の時刻（2026-12-10-18）
   try {
     const { error } = await sbClient.from('seat_days').upsert({ duty_date: day, member_id: who.id, data, updated_at: new Date().toISOString() }, { onConflict: 'duty_date' });
     if (error) throw error;
