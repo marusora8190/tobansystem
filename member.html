@@ -444,7 +444,6 @@
   #seat-bg .seat-date { order: -1; flex: 1 0 100%; font-size: 15px; font-weight: 700; color: #222; text-align: center; }  /* 日付と「○○さんの当番日」を横に並べる。前・次のボタンはその下の行（2026-12-09-19） */
   #seat-bg .seat-date small { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
   #seat-bg .seat-tag { flex: 1 0 100%; text-align: center; font-size: 12px; color: var(--text-muted); }
-  #seat-bg .seat-tag.draft { flex: 0 0 auto; margin: 0 auto; padding: 1px 10px; border: 1px dashed var(--text-muted); border-radius: 10px; }  /* 「たたき台」（2026-12-10-2） */
   @media (max-width: 360px) { #seat-bg .seat-date { font-size: 14px; } #seat-bg .seat-date small { font-size: 11px; margin-left: 5px; } }
   #seat-bg .seat-info { --sf: 1; display: flex; justify-content: flex-end; gap: calc(12px * var(--sf)); margin: -2px 4px 6px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }  /* 1行に収める（入りきらないときは seatFitInfo で字を小さくする。2026-12-09-34。利用者の希望） */
   #seat-bg .seat-info .si { white-space: nowrap; color: #1a4fd6; font-weight: 700; font-size: calc(13px * var(--sf)); }
@@ -1280,7 +1279,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-2';
+const APP_FILE_VERSION = '2026-12-10-3';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4091,7 +4090,7 @@ function renderSeat(msg) {
   // 「◀ 戻る」「次 ▶」は 2026-12-09-20 で外した（利用者の希望。開いたときの日の表だけを出す）
   let h = `<div class="seat-nav">` +
     `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})</div>` +  // 「○○さんの当番日」は 2026-12-09-21 で外した（利用者の希望）
-    `${ed ? '<span class="seat-tag">直しています</span>' : (!rec ? '<span class="seat-tag draft">たたき台</span>' : '')}</div>`;  // 自分の日の表がまだ無いときは「たたき台」（青木さんの同じ期間の記録か期間の表。2026-12-10-2。利用者の希望）  // 「この日だけの表」の字は 2026-12-09-30 で外した（利用者の希望）  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
+    `${ed ? '<span class="seat-tag">直しています</span>' : ''}</div>`;  // 「たたき台」の印は 2026-12-10-3 で外した（-2 だけ。利用者の希望）  // 「この日だけの表」の字は 2026-12-09-30 で外した（利用者の希望）  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
   if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
   let body = '';
   for (let r = 0; r < 15; r++) {
