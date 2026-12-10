@@ -1304,7 +1304,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-7';
+const APP_FILE_VERSION = '2026-12-10-8';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4157,7 +4157,7 @@ function renderSeat(msg) {
     h = `<div class="seat-nav"><div class="seat-date">${dateTx}</div><span class="seat-tag">直しています</span></div>`;
   } else {
     h = `<div class="seat-r1"><span class="seat-date">${dateTx}</span><div class="seat-t2">` +
-      (canEdit ? `<button type="button" class="seat-ab" onclick="seatStartEdit()">${rec ? '内容修正' : '記録を書く'}</button>` : '') +
+      (canEdit ? `<button type="button" class="seat-ab" onclick="seatStartEdit()">内容修正</button>` : '') +
       `<span class="seat-cnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}"${canEdit ? ` onclick="seatSetCount(${n})"` : ' disabled'}>${n}回</button>`).join('')}</span></div></div>` +
       `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">${seatOnlyOn ? '表示1' : '表示2'}</button>${seatInfoHtml(seatCur)}</div>`;
   }
