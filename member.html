@@ -444,6 +444,7 @@
   #seat-bg .seat-date { order: -1; flex: 1 0 100%; font-size: 15px; font-weight: 700; color: #222; text-align: center; }  /* 日付と「○○さんの当番日」を横に並べる。前・次のボタンはその下の行（2026-12-09-19） */
   #seat-bg .seat-date small { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--text-muted); }
   #seat-bg .seat-tag { flex: 1 0 100%; text-align: center; font-size: 12px; color: var(--text-muted); }
+  #seat-bg .seat-tag.draft { flex: 0 0 auto; margin: 0 auto; padding: 1px 10px; border: 1px dashed var(--text-muted); border-radius: 10px; }  /* 「たたき台」（2026-12-10-2） */
   @media (max-width: 360px) { #seat-bg .seat-date { font-size: 14px; } #seat-bg .seat-date small { font-size: 11px; margin-left: 5px; } }
   #seat-bg .seat-info { --sf: 1; display: flex; justify-content: flex-end; gap: calc(12px * var(--sf)); margin: -2px 4px 6px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }  /* 1行に収める（入りきらないときは seatFitInfo で字を小さくする。2026-12-09-34。利用者の希望） */
   #seat-bg .seat-info .si { white-space: nowrap; color: #1a4fd6; font-weight: 700; font-size: calc(13px * var(--sf)); }
@@ -1279,7 +1280,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-1';
+const APP_FILE_VERSION = '2026-12-10-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3945,6 +3946,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // あいさつの欄の真ん中の無地のところ（.seat-hot）を押すと開く隠しボタン。詰員は見るだけ。
 // 中身は seat_tables（月ごとの期間の表。admin.html の「座」で直す。⑧青木手帳も marusora-roster でこれを写す）。
 // その日の当番の人は「✏ この日の表を直す」でその日だけの表を直せる（seat_days。その日の表があればそれを出す。2026-12-09-4〜）。
+// 2026-12-10-2〜：当番表が決定されたら、次の当番日の表を前もって直せる。直す前の表は「たたき台」（同じ期間の青木さんのいちばん新しい記録か、期間の表）。
 // 開くと、ログインした人の次の当番日（今日か今日より後でいちばん近い日）の期間の表を出す。当番日は、当番表が「決定」された月（と今日より前の日）だけ
 // （isRosterDateViewable。カレンダーと同じ）。次の当番日がまだ決定されていないときは、いちばん近い過去の当番日を出したままにする（2026-12-09-2）。
 // 開いたときの日の表だけを出す（「◀ 前」は 2026-12-09-12、「次 ▶」「◀ 戻る」は 2026-12-09-20 で外した。利用者の希望）。
@@ -4080,14 +4082,16 @@ function renderSeat(msg) {
   const rec = seatDayRec[seatCur], ed = seatEdit && seatDraft;
   const p = ed ? seatDraft : (rec || seatRefFor(m, i) || per);  // 記録が無い日は、⑧と同じ参考の表（2026-12-09-27。2026-12-10〜は青木さん以外も）
   const mine = seatMyDays.includes(seatCur);
-  // 直せるのは、その日（当番の当日）と、その日が過ぎてから自分の次の当番日が決定されるまで（2026-12-09-13。利用者の希望。前もっては直せない）。
-  // データベースでも、今日より先の日は書けないように守っている（seat_days の member_write_own_seat_days）。管理者は admin.html で制限なし
+  // 直せるのは、当番表が決定された自分の当番日（今日か今日より先。前もって直せる。2026-12-10-2〜。利用者の希望）と、
+  // その日が過ぎてから自分の次の当番日が決定されるまで（2026-12-09-13〜）。seatMyDays は決定された日（と過ぎた日）だけ。
+  // データベースでも、決定された月（年末年始は nye-○○○○）か今日までの日だけ書けるように守っている（seat_days の member_write_own_seat_days・seat_day_writable）。管理者は admin.html で制限なし
+  // （2026-12-09-13〜12-10-1 は当日からしか直せなかった）
   const tdy = seatYmd(new Date());
-  const canEdit = mine && (seatCur === tdy || (seatCur < tdy && !seatMyDays.some(x => x > seatCur)));
+  const canEdit = mine && (seatCur >= tdy || !seatMyDays.some(x => x > seatCur));
   // 「◀ 戻る」「次 ▶」は 2026-12-09-20 で外した（利用者の希望。開いたときの日の表だけを出す）
   let h = `<div class="seat-nav">` +
     `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})</div>` +  // 「○○さんの当番日」は 2026-12-09-21 で外した（利用者の希望）
-    `${ed ? '<span class="seat-tag">直しています</span>' : ''}</div>`;  // 「この日だけの表」の字は 2026-12-09-30 で外した（利用者の希望）  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
+    `${ed ? '<span class="seat-tag">直しています</span>' : (!rec ? '<span class="seat-tag draft">たたき台</span>' : '')}</div>`;  // 自分の日の表がまだ無いときは「たたき台」（青木さんの同じ期間の記録か期間の表。2026-12-10-2。利用者の希望）  // 「この日だけの表」の字は 2026-12-09-30 で外した（利用者の希望）  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
   if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
   let body = '';
   for (let r = 0; r < 15; r++) {
@@ -4121,8 +4125,7 @@ function renderSeat(msg) {
       <div class="seat-note">場所は「南」「北」などの字を押すと〇が付きます（1つの時間に1つ。もう一度押すと外れます）。時間（「朝礼後」などの字も可）・下の欄も書けます。直した表はこの日だけのもので、ほかの日の表は変わりません。朝勤・夕勤・献饌・朝のお掃除の時刻は自動です。</div>`;
   } else {
     h += `<div class="seat-btns"><button type="button" onclick="seatToggleOnly()">${seatOnlyOn ? '全部の場所を表示' : '〇の場所だけ表示'}</button><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button>${canEdit ? '<button type="button" onclick="seatStartEdit()">✏ この日の表を直す</button>' : ''}</div>` +
-      (canEdit && rec ? '<div class="seat-btns"><button type="button" class="del" onclick="seatResetDay()">期間の表に戻す</button></div>' : '') +
-      (mine && !canEdit && seatCur > tdy ? '<div class="seat-note" style="text-align:center">この日の表は、当番の日の当日から直せます。</div>' : '');
+      (canEdit && rec ? '<div class="seat-btns"><button type="button" class="del" onclick="seatResetDay()">たたき台に戻す</button></div>' : '');  // 「この日の表は、当番の日の当日から直せます。」は 2026-12-10-2 で外した（前もって直せるようにしたため）
   }
   h += `<div class="seat-msg2">${msg || ''}</div>`;
   box.innerHTML = h;
@@ -4164,12 +4167,12 @@ async function seatSave() {
   }
 }
 async function seatResetDay() {
-  if (!confirm('この日だけの表を消して、期間の表（管理者が決めた表）に戻しますか？')) return;
+  if (!confirm('この日に直した表を消して、たたき台に戻しますか？')) return;
   try {
     const { error } = await sbClient.from('seat_days').delete().eq('duty_date', seatCur);
     if (error) throw error;
     delete seatDayRec[seatCur];
-    renderSeat('<span style="color:var(--accent-dark)">期間の表に戻しました</span>');
+    renderSeat('<span style="color:var(--accent-dark)">たたき台に戻しました</span>');
   } catch (e) {
     renderSeat('<span class="msg-error">戻せませんでした。電波を確かめて、もう一度押してください。</span>');
   }
