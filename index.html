@@ -1304,7 +1304,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-6';
+const APP_FILE_VERSION = '2026-12-10-7';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4119,7 +4119,7 @@ function renderSeat(msg) {
   const dateTx = `立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})`;
   if (!p) { box.innerHTML = `<div class="seat-nav"><div class="seat-date">${dateTx}</div></div><div class="seat-msg">この日の着座表はまだありません。</div>`; return; }
   const EMPTY = { t: '', c: '' }, cnt = seatCount(p);
-  let order = Array.from({ length: 15 }, (_, k) => k);
+  let order = Array.from({ length: ed ? seatDraft.rows.length : 15 }, (_, k) => k);
   if (!ed) {
     const full = order.filter(r => { const x = (p.rows || [])[r] || EMPTY; return String(x.t || '').trim() || x.c; });
     const total = Math.max(cnt * 2, full.length);
@@ -4223,7 +4223,11 @@ function seatStartEdit() {
   const [, m, d] = seatCur.split('-').map(Number), list = (seatTables && seatTables[m]) || [], i = seatFind(list, d);
   const src = seatDayRec[seatCur] || seatRefFor(m, i) || (i >= 0 ? list[i] : { rows: [], bot: {} });
   seatDraft = JSON.parse(JSON.stringify({ rows: src.rows || [], bot: src.bot || {} }));
-  seatDraft.rows = Array.from({ length: 15 }, (_, r) => seatDraft.rows[r] || { t: '', c: '' });
+  // 直す画面も、時刻のある行のすぐ下に空行を1つずつ入れて並べる（2026-12-10-7。利用者の希望）。行の数は回数×2（時刻の行が多い日はその分だけ）
+  const full = seatDraft.rows.filter(x => x && (String(x.t || '').trim() || x.c)), rows = [];
+  full.forEach(x => { rows.push({ t: x.t || '', c: x.c || '' }); rows.push({ t: '', c: '' }); });
+  while (rows.length < seatCount(seatDraft) * 2) rows.push({ t: '', c: '' });
+  seatDraft.rows = rows;
   seatEdit = true; renderSeat();
 }
 function seatCancel() { seatEdit = false; seatDraft = null; renderSeat(); }
@@ -4233,7 +4237,9 @@ function seatSetC(r, k) { if (!seatDraft) return; const row = seatDraft.rows[r];
 async function seatSave() {
   if (!seatDraft) return;
   const data = {
-    rows: seatDraft.rows.map(r => { const v = String(r.t || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatTime(v) || v), c: r.c || '' }; }),
+    // 保存するときは、時刻か〇のある行を上から詰めて15行に（空行は見るときに入れる。2026-12-10-7）
+    rows: (() => { const a = seatDraft.rows.map(r => { const v = String(r.t || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatTime(v) || v), c: r.c || '' }; }).filter(r => r.t || r.c).slice(0, 15);
+      while (a.length < 15) a.push({ t: '', c: '' }); return a; })(),
     bot: Object.fromEntries(Object.entries(seatDraft.bot || {}).map(([k, v]) => [k, String(v || '').trim()])),
   };
   const old = seatDayRec[seatCur]; if (old && old.memo) data.memo = JSON.parse(JSON.stringify(old.memo));  // ⑧の拡大で書いたﾒﾓは残す（2026-12-10-6）
