@@ -1307,7 +1307,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-11';
+const APP_FILE_VERSION = '2026-12-10-12';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4036,6 +4036,17 @@ function seatPm24(v) { const t = seatTime(v); if (!t) return ''; const [h, m] = 
 // ⑧が seat_extra の seat_ref に入れて送ってくる（marusora-push version 2）。
 // 2026-12-10〜（marusora-push version 4。利用者の希望）：seat_ref は seat_osagari にも入るので、青木さん以外の詰員も、同じ月・同じ期間の青木さんのいちばん新しい記録を見る
 // （例 12月27日の記録 → 12月16日〜31日の当番の人。26日は別の期間なので26日の表のまま。その期間に記録が無ければ期間の表）。自分の日の表（seat_days）があればそちらが先
+// 2026-12-10-12〜（利用者の希望）：その日の表が無い日は、期間ごとに保管している記録（seat_period_keep。誰のでもいちばん新しいもの。
+// 当番日から2か月たっても「消す」でも消えない）→ 青木さんの参考の表（seat_ref）→ ひな形の表、の順。
+// ひな形を管理者が保存した期間（per.set）は、ひな形の表が先（保管の記録は使わない）
+let seatKeep = {};
+function seatDefFor(m, i) {
+  const list = (seatTables && seatTables[m]) || [], per = i >= 0 ? list[i] : null;
+  if (per && per.set) return null;
+  const kp = per && seatKeep[m + '-' + per.f + '-' + per.t];
+  if (kp && kp.data && Array.isArray(kp.data.rows)) return kp.data;
+  return seatRefFor(m, i);
+}
 function seatRefFor(m, i) {
   const r = i >= 0 && seatExtra && seatExtra.seat_ref && seatExtra.seat_ref[m + '-' + i];
   return (r && r.data && Array.isArray(r.data.rows)) ? r.data : null;
@@ -4064,11 +4075,13 @@ async function openSeat() {
   try {
     await loadRosterDecisions();  // 決定された月を新しく読み直す（開いたまま決定された場合のため）
     seatEdit = false; seatDraft = null;
-    const [t, c, r] = await Promise.all([
+    const [t, c, r, kp] = await Promise.all([
       sbClient.from('seat_tables').select('month,periods'),
       sbClient.from('chotome_times').select('month,am_first,pm_first,am_second,pm_second'),
       sbClient.from('annual_roster').select('duty_date').eq('member_id', currentMember.id).order('duty_date'),
+      sbClient.from('seat_period_keep').select('month,f,t,d,data'),
     ]);
+    seatKeep = {}; if (!kp.error) (kp.data || []).forEach(x => { seatKeep[x.month + '-' + x.f + '-' + x.t] = x; });  // 期間ごとの保管の記録（2026-12-10-12）
     if (t.error) throw t.error;
     if (c.error) throw c.error;
     if (r.error) throw r.error;
@@ -4115,7 +4128,7 @@ function renderSeat(msg) {
   const [y, m, d] = seatCur.split('-').map(Number), dt = new Date(y, m - 1, d);
   const list = (seatTables && seatTables[m]) || [], i = seatFind(list, d), per = i >= 0 ? list[i] : null;
   const rec = seatDayRec[seatCur], ed = seatEdit && seatDraft;
-  const p = ed ? seatDraft : (rec || seatRefFor(m, i) || per);  // 記録が無い日は、⑧と同じ参考の表（2026-12-09-27。2026-12-10〜は青木さん以外も）
+  const p = ed ? seatDraft : (rec || seatDefFor(m, i) || per);  // 記録が無い日は、⑧と同じ参考の表（2026-12-09-27。2026-12-10〜は青木さん以外も）
   const mine = seatMyDays.includes(seatCur);
   // 直せるのは、当番表が決定された自分の当番日（今日か今日より先。前もって直せる。2026-12-10-2〜。利用者の希望）と、
   // その日が過ぎてから自分の次の当番日が決定されるまで（2026-12-09-13〜）。seatMyDays は決定された日（と過ぎた日）だけ。
@@ -4195,7 +4208,7 @@ function seatCount(p) {
 async function seatSetCount(n) {
   if (n !== 8 && n !== 9 || !currentMember) return;
   const [, m, d] = seatCur.split('-').map(Number), list = (seatTables && seatTables[m]) || [], i = seatFind(list, d);
-  const rec = seatDayRec[seatCur], src = rec || seatRefFor(m, i) || (i >= 0 ? list[i] : null); if (!src) return;
+  const rec = seatDayRec[seatCur], src = rec || seatDefFor(m, i) || (i >= 0 ? list[i] : null); if (!src) return;
   if (rec && rec.bot && Number(rec.bot.n) === n) return;
   const data = JSON.parse(JSON.stringify(rec || { rows: src.rows || [], bot: src.bot || {} }));
   data.bot = data.bot || {}; data.bot.n = String(n);
@@ -4227,7 +4240,7 @@ function seatFitInfo(box) {
 // 「✏ この日の表を直す」（その日の当番の人だけ。2026-12-09-4〜。直したものは seat_days にその日の分だけ入る）
 function seatStartEdit() {
   const [, m, d] = seatCur.split('-').map(Number), list = (seatTables && seatTables[m]) || [], i = seatFind(list, d);
-  const src = seatDayRec[seatCur] || seatRefFor(m, i) || (i >= 0 ? list[i] : { rows: [], bot: {} });
+  const src = seatDayRec[seatCur] || seatDefFor(m, i) || (i >= 0 ? list[i] : { rows: [], bot: {} });
   seatDraft = JSON.parse(JSON.stringify({ rows: src.rows || [], bot: src.bot || {} }));
   // 直す画面も、時刻のある行のすぐ下に空行を1つずつ入れて並べる（2026-12-10-7。利用者の希望）。行の数は回数×2（時刻の行が多い日はその分だけ）
   const full = seatDraft.rows.filter(x => x && (String(x.t || '').trim() || x.c)), rows = [];
