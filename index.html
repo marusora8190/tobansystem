@@ -1305,7 +1305,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-9';
+const APP_FILE_VERSION = '2026-12-10-10';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4022,10 +4022,10 @@ function seatTime(v) {
   const h = Number(m[1]), mi = Number(m[2]); if (h > 23 || mi > 59) return '';
   return h + ':' + pad2(mi);
 }
-// 朝のお掃除（2026-12-09-29。利用者の希望。⑧と同じ）：朝勤の2時間前を、30分きざみの早い方にそろえる（6:45→4:30、6:15→4:00、5:45→3:30、5:15→3:00、7:00→5:00）
+// 朝のお掃除（2026-12-10。利用者の希望）：朝勤の2時間前を、30分きざみの遅い方にそろえる（5:45→4:00、6:45→5:00、6:15→4:30、5:30→3:30、7:00→5:00）。それまでは早い方（5:45→3:30、6:45→4:30）。手で書いた時刻（bot.asasoM）があればそちらを出す
 function seatAsaso(asa) {
   const t = seatTime(asa); if (!t) return '';
-  const [h, mi] = t.split(':').map(Number); let x = h * 60 + mi - 120; if (x < 0) x += 1440; x -= x % 30;
+  const [h, mi] = t.split(':').map(Number); let x = h * 60 + mi - 120; if (x < 0) x += 1440; x = Math.ceil(x / 30) * 30 % 1440;
   return Math.floor(x / 60) + ':' + pad2(x % 60);
 }
 function seatPm24(v) { const t = seatTime(v); if (!t) return ''; const [h, m] = t.split(':').map(Number); return (h >= 1 && h < 12 ? h + 12 : h) + ':' + pad2(m); }
@@ -4155,7 +4155,7 @@ function renderSeat(msg) {
   const yu = (c && seatPm24(d <= 15 ? c.pm_first : c.pm_second)) || b.yu || '';
   let ken = b.ken || '';
   if (c && seatTime(asa)) { const [hh, mm] = seatTime(asa).split(':').map(Number); let x = hh * 60 + mm - 30; if (x < 0) x += 1440; ken = Math.floor(x / 60) + ':' + pad2(x % 60); }
-  const aso = (c && seatAsaso(asa)) || b.asaso || '';
+  const asoAuto = (c && seatAsaso(asa)) || b.asaso || '', aso = String(b.asasoM || '').trim() || asoAuto;  // 手で書いた朝のお掃除が先（2026-12-10-10）
   let h;
   if (ed) {
     h = `<div class="seat-nav"><div class="seat-date">${dateTx}</div><span class="seat-tag">直しています</span></div>`;
@@ -4171,7 +4171,7 @@ function renderSeat(msg) {
     <table class="seatb${ed ? ' ed' : ''}"><tbody>
       <tr><th>朝　勤</th><td colspan="2">${e(asa)}</td><th>夕　勤</th><td colspan="2">${e(yu)}</td></tr>
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
-      <tr><th>朝のお掃除</th><td colspan="2">${e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
+      <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" value="${e(b.asasoM)}" placeholder="${e(asoAuto)}" oninput="seatSetB('asasoM',this.value)">` : e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
     </tbody></table>`;
   if (ed) {
     h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button>${rec ? '<button type="button" class="del" onclick="seatResetDay()">戻す</button>' : ''}</div>
