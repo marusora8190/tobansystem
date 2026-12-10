@@ -487,6 +487,31 @@
   #seat-bg table.seat.ed input.stt { width: 3.6em; }
   #seat-bg .seat-note { font-size: 12px; color: var(--text-muted); margin: 8px 4px 0; line-height: 1.5; }
   #seat-bg .seat-msg2 { text-align: center; font-size: 13px; min-height: 18px; margin-top: 6px; }
+  /* 2026-12-10-6〜：見るときの形を⑧青木手帳の「座」と同じに（利用者の希望） */
+  #seat-bg .seat-r1, #seat-bg .seat-r2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 2px 2px 4px; flex-wrap: nowrap; }
+  #seat-bg .seat-r1 .seat-date { order: 0; flex: 0 1 auto; text-align: left; white-space: nowrap; }
+  #seat-bg .seat-t2 { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  #seat-bg .seat-ab { border: 1px dashed #b9c0cc; background: #fff; border-radius: 8px; padding: 3px 8px; color: var(--accent-dark); font-size: 13px; white-space: nowrap; flex: 0 0 auto; }
+  #seat-bg .seat-cnt { display: flex; gap: 4px; }
+  #seat-bg .seat-cnt button { border: 1px solid #c9ced8; background: #fff; border-radius: 6px; padding: 3px 8px; font-size: 13px; color: var(--text-muted); }
+  #seat-bg .seat-cnt button.on { background: #1a4fd6; border-color: #1a4fd6; color: #fff; font-weight: 700; }
+  #seat-bg .seat-cnt button:disabled { opacity: 1; }
+  #seat-bg .seat-r2 .seat-info { flex: 1 1 auto; min-width: 0; margin: 0; }
+  @media (max-width: 380px) { #seat-bg .seat-r1, #seat-bg .seat-r2 { gap: 3px; } #seat-bg .seat-t2, #seat-bg .seat-cnt { gap: 2px; } #seat-bg .seat-ab, #seat-bg .seat-cnt button { padding: 3px 4px; font-size: 11.5px; } #seat-bg .seat-r1 .seat-date { font-size: 13px; } }
+  #seat-bg table.seat th.sdg { height: 51.5px; }
+  @media (max-width: 360px) { #seat-bg table.seat th.sdg { height: 48.5px; } }
+  #seat-bg table.seat thead th { vertical-align: middle; }
+  #seat-bg table.seat th .shd { font-size: calc(1em + 4pt); }
+  #seat-bg table.seat th .shr { font-size: calc(1em - 2pt); }
+  #seat-bg table.seat th.shred, #seat-bg table.seat th.shred span { color: #e00000; }
+  #seat-bg table.seat.view tbody tr td { padding-top: 2px; padding-bottom: 1px; }
+  #seat-bg table.seat.view tbody td.spl { font-size: 0; padding: 0 !important; width: 0; }
+  #seat-bg table.seat.view tbody td.sop { font-size: calc(1em + 2pt); text-align: center; vertical-align: middle; padding-left: 0 !important; padding-right: 0 !important; }
+  #seat-bg table.seat.view tbody td.stm[rowspan] { height: 48px; vertical-align: middle; }
+  #seat-bg table.seat.view tbody td.stm:not([rowspan]) { height: 26px; }
+  #seat-bg table.seat td.sop .sone { font-size: calc(1em + 4pt); font-weight: 900; color: #000; white-space: nowrap; letter-spacing: -.02em; }
+  #seat-bg table.seat td.sop .sone.red { color: #e00000; }
+  #seat-bg table.seat td.sop .sone .srh { font-size: calc(.55em - 1pt); font-weight: 700; letter-spacing: -.04em; }
 </style>
 </head>
 <body>
@@ -891,7 +916,7 @@
   <div id="seat-bg" class="op-menu-bg hidden"><!-- 外を押しても閉じない。右上の「閉じる」だけで閉じる（2026-12-09-11） -->
     <div class="seat-box">
       <button type="button" class="seat-x" onclick="closeSeat()">閉じる</button>
-      <div class="seat-h">勤詰当番者メモ</div><!-- 題は 2026-12-10-5 で「勤詰当番者メモ」に（利用者の希望。それまでは「神殿奉仕着座場所控」） -->
+      <!-- 題「勤詰当番者メモ」は 2026-12-10-6 で外した（⑧と同じ。利用者の希望） -->
       <div id="seat-body"></div>
     </div>
   </div>
@@ -1279,7 +1304,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-5';
+const APP_FILE_VERSION = '2026-12-10-6';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -3971,19 +3996,18 @@ function seatRotLong(v) {
   if (v === 'よ') return 'よろづよ八首';  // 2026-12-09-33（利用者の希望）
   return (n.length === 2 && n.every(x => x >= 1 && x <= 12)) ? n.map(x => K[x]).join('・') + '下り目' : v;
 }
-function seatInfoHtml(day, asaso) {
-  if (!seatExtra) return '';
+function seatInfoHtml(day) {
+  // 油量は 2026-12-10-6 で出さないようにした（利用者の希望。青木さんにも出さない）。「お下り」の字は「襖閉」に（⑧と同じ）
+  const ex = seatExtra || {};
   const [y, m, d] = day.split('-').map(Number), out = [];
-  const t = seatTime(asaso), coef = Number(seatExtra.oil_coef);
-  if (t && coef > 0) { const [h, mi] = t.split(':').map(Number); if (h < 12) out.push(`<span class="si"><span class="k">油量</span><b>${Math.round((h * 60 + mi + 1440 - (23 * 60 + 30)) / 60 * coef)}</b>mℓ</span>`); }
-  const osa = (Array.isArray(seatExtra.osagari) ? seatExtra.osagari : []).filter(r => {
+  const osa = (Array.isArray(ex.osagari) ? ex.osagari : []).filter(r => {
     if (Number(r.m) !== m) return false;
     const tt = String(r.d || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[~～ー－-]/g, '〜'), n = tt.match(/\d+/g);
     if (!n) return false;
     const a = Number(n[0]), b = Number(n[n.length > 1 && tt.includes('〜') ? 1 : 0]);
     return d >= a && d <= b;
   }).map(r => r.t).filter(Boolean);
-  if (osa.length) out.push(`<span class="si"><span class="k">お下り</span><b>${[...new Set(osa)].map(opEsc).join('・')}</b></span>`);
+  if (osa.length) out.push(`<span class="si"><span class="k">襖閉</span><b>${[...new Set(osa)].map(opEsc).join('・')}</b></span>`);
   const col = d >= 26 ? seatDaysIn(y, m) : (m === 1 ? seatDaysIn(y - 1, 12) : seatDaysIn(y, m - 1));
   const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
   const i = days.indexOf(d); if (i >= 0) out.push(`<span class="si"><span class="k">まなび</span><b>${seatRotLong(SEAT_ROT[i % 7])}</b></span>`);  // 前は「○日」。2026-12-09-38 で「まなび」に（利用者の希望）
@@ -4075,6 +4099,12 @@ function closeSeat() {
 function seatToggleEmpty() { seatShowEmpty = !seatShowEmpty; renderSeat(); }
 function seatToggleOnly() { seatOnlyOn = !seatOnlyOn; renderSeat(); }
 function renderSeat(msg) {
+  // 2026-12-10-6〜（利用者の希望）：見るときの形を⑧青木手帳の「座」（2026-12-10-52）と同じにした。油量は出さない。
+  //  ・1行目に日付と「内容修正」（記録が無い日は「記録を書く」）「8回」「9回」、2行目に「表示2」（〇だけ表示。押すと「表示1」＝全部表示）と襖閉・まなび
+  //  ・表は時刻のある行の間に空行を入れて並べ（記録の中の行の位置は変えない）、時刻の行と下の空行を1つのマスに。行ごとの礼拝場の字は出さない
+  //  ・〇のマスは「東礼拝場南」のように（南が入る組み合わせは赤、北が入る組み合わせは黒）。〇の無いマスは「南・北」など
+  //  ・「8回」「9回」：表は回数×2行（その日の記録の bot.n。選んでいないときは時刻の行が9行以上なら9回）。選べるのは直せる人だけ
+  //  ・見出しは「○礼拝場」の1行（「奉仕場所」は外した。南礼拝場は赤）。下の欄の朝勤・夕勤の場所のマスは外した
   const box = document.getElementById('seat-body'); if (!box || !seatCur) return;
   const [y, m, d] = seatCur.split('-').map(Number), dt = new Date(y, m - 1, d);
   const list = (seatTables && seatTables[m]) || [], i = seatFind(list, d), per = i >= 0 ? list[i] : null;
@@ -4084,24 +4114,37 @@ function renderSeat(msg) {
   // 直せるのは、当番表が決定された自分の当番日（今日か今日より先。前もって直せる。2026-12-10-2〜。利用者の希望）と、
   // その日が過ぎてから自分の次の当番日が決定されるまで（2026-12-09-13〜）。seatMyDays は決定された日（と過ぎた日）だけ。
   // データベースでも、決定された月（年末年始は nye-○○○○）か今日までの日だけ書けるように守っている（seat_days の member_write_own_seat_days・seat_day_writable）。管理者は admin.html で制限なし
-  // （2026-12-09-13〜12-10-1 は当日からしか直せなかった）
   const tdy = seatYmd(new Date());
   const canEdit = mine && (seatCur >= tdy || !seatMyDays.some(x => x > seatCur));
-  // 「◀ 戻る」「次 ▶」は 2026-12-09-20 で外した（利用者の希望。開いたときの日の表だけを出す）
-  let h = `<div class="seat-nav">` +
-    `<div class="seat-date">立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})</div>` +  // 「○○さんの当番日」は 2026-12-09-21 で外した（利用者の希望）
-    `${ed ? '<span class="seat-tag">直しています</span>' : ''}</div>`;  // 「たたき台」の印は 2026-12-10-3 で外した（-2 だけ。利用者の希望）  // 「この日だけの表」の字は 2026-12-09-30 で外した（利用者の希望）  // 「この日だけの表」「直しています」は日付の下（2026-12-09-20）
-  if (!p) { box.innerHTML = h + '<div class="seat-msg">この日の着座表はまだありません。</div>'; return; }
-  let body = '';
-  for (let r = 0; r < 15; r++) {
-    const row = (p.rows || [])[r] || { t: '', c: '' }, t = String(row.t || '').trim();
-    const hide = !ed && !seatShowEmpty && !t && !row.c;
+  const dateTx = `立教${y - 1837}年${m}月${d}日(${SEAT_WD[dt.getDay()]})`;
+  if (!p) { box.innerHTML = `<div class="seat-nav"><div class="seat-date">${dateTx}</div></div><div class="seat-msg">この日の着座表はまだありません。</div>`; return; }
+  const EMPTY = { t: '', c: '' }, cnt = seatCount(p);
+  let order = Array.from({ length: 15 }, (_, k) => k);
+  if (!ed) {
+    const full = order.filter(r => { const x = (p.rows || [])[r] || EMPTY; return String(x.t || '').trim() || x.c; });
+    const total = Math.max(cnt * 2, full.length);
+    let gaps = total - full.length; order = [];
+    full.forEach(r => { order.push(r); if (gaps > 0) { order.push(-1); gaps--; } });
+    while (order.length < total) order.push(-1);
+  }
+  let body = '', prevFull = false;
+  for (let k = 0; k < order.length; k++) {
+    const r = order[k], row = (r >= 0 && (p.rows || [])[r]) || EMPTY, t = String(row.t || '').trim();
+    const under = !ed && r < 0 && prevFull; prevFull = !ed && r >= 0;
+    if (under) { body += '<tr class="semp sund"></tr>'; continue; }  // 上の時刻の行と1つのマス
+    const rs = (!ed && r >= 0 && order[k + 1] === -1) ? ' rowspan="2"' : '';
+    const hide = !ed && !t && !row.c;
     const tm = ed ? `<input type="text" class="stt" value="${opEsc(row.t || '')}" placeholder="：" oninput="seatSetT(${r},this.value)">`
       : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx${[...t].length > 3 ? ' l' : ''}">${seatTxLines(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatSetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
-    body += `<tr${hide ? ' class="semp"' : ''}><td class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) =>
-      `<td class="spl${(!ed && seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${pl[0]}</td><td class="sop${(!ed && seatOnlyOn && !String(row.c || '').startsWith(pi + '-')) ? ' pnon' : ''}">${so(pi, 0, pl[1])}<span class="sd">・</span>${so(pi, 1, pl[2])}</td>`).join('') + '</tr>';
+    body += `<tr${hide ? ' class="semp"' : ''}><td${rs} class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) => {
+      const has = String(row.c || '').startsWith(pi + '-'), pn = (!ed && seatOnlyOn && !has) ? ' pnon' : '';
+      const ch = has ? pl[1 + Number(String(row.c).split('-')[1])] || '' : '';
+      const inner = (!ed && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>`
+        : `${so(pi, 0, pl[1])}<span class="sd">・</span>${so(pi, 1, pl[2])}`;
+      return `<td${rs} class="spl${pn}">${pl[0]}</td><td${rs} class="sop${pn}">${inner}</td>`;
+    }).join('') + '</tr>';
   }
   const b = p.bot || {}, c = seatCho[m];
   const asa = (c && seatTime(d <= 15 ? c.am_first : c.am_second)) || b.asa || '';
@@ -4109,26 +4152,63 @@ function renderSeat(msg) {
   let ken = b.ken || '';
   if (c && seatTime(asa)) { const [hh, mm] = seatTime(asa).split(':').map(Number); let x = hh * 60 + mm - 30; if (x < 0) x += 1440; ken = Math.floor(x / 60) + ':' + pad2(x % 60); }
   const aso = (c && seatAsaso(asa)) || b.asaso || '';
-  if (!ed) h += seatInfoHtml(seatCur, aso);  // 油量は朝のお掃除の時刻から
+  let h;
+  if (ed) {
+    h = `<div class="seat-nav"><div class="seat-date">${dateTx}</div><span class="seat-tag">直しています</span></div>`;
+  } else {
+    h = `<div class="seat-r1"><span class="seat-date">${dateTx}</span><div class="seat-t2">` +
+      (canEdit ? `<button type="button" class="seat-ab" onclick="seatStartEdit()">${rec ? '内容修正' : '記録を書く'}</button>` : '') +
+      `<span class="seat-cnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}"${canEdit ? ` onclick="seatSetCount(${n})"` : ' disabled'}>${n}回</button>`).join('')}</span></div></div>` +
+      `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">${seatOnlyOn ? '表示1' : '表示2'}</button>${seatInfoHtml(seatCur)}</div>`;
+  }
   const e = v => opEsc(v || '');
   const bf = k => ed ? `<input type="text" class="stb" value="${e(b[k])}" oninput="seatSetB('${k}',this.value)">` : e(b[k]);
-  h += `<table class="seat${ed ? ' ed' : ''}"><thead><tr><th class="sdg" rowspan="2"><span class="a">場所</span><span class="b">時間</span></th><th colspan="8" class="sbig">奉　仕　場　所</th></tr>
-    <tr>${SEAT_PLACES.map(pl => `<th colspan="2">${pl[0]}礼拝場</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
+  h += `<table class="seat${ed ? ' ed' : ' view'}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
     <table class="seatb${ed ? ' ed' : ''}"><tbody>
-      <tr><th>朝　勤</th><td>${e(asa)}</td><td>${bf('asaP')}</td><th>夕　勤</th><td>${e(yu)}</td><td>${bf('yuP')}</td></tr>
+      <tr><th>朝　勤</th><td colspan="2">${e(asa)}</td><th>夕　勤</th><td colspan="2">${e(yu)}</td></tr>
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
       <tr><th>朝のお掃除</th><td colspan="2">${e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
     </tbody></table>`;
   if (ed) {
-    h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button></div>
+    h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button>${rec ? '<button type="button" class="del" onclick="seatResetDay()">戻す</button>' : ''}</div>
       <div class="seat-note">場所は「南」「北」などの字を押すと〇が付きます（1つの時間に1つ。もう一度押すと外れます）。時間（「朝礼後」などの字も可）・下の欄も書けます。直した表はこの日だけのもので、ほかの日の表は変わりません。朝勤・夕勤・献饌・朝のお掃除の時刻は自動です。</div>`;
-  } else {
-    h += `<div class="seat-btns"><button type="button" onclick="seatToggleOnly()">${seatOnlyOn ? '全部の場所を表示' : '〇の場所だけ表示'}</button><button type="button" onclick="seatToggleEmpty()">${seatShowEmpty ? '空いた行を隠す' : '空いた行も表示'}</button>${canEdit ? '<button type="button" onclick="seatStartEdit()">✏ この日の表を直す</button>' : ''}</div>` +
-      (canEdit && rec ? '<div class="seat-btns"><button type="button" class="del" onclick="seatResetDay()">戻す</button></div>' : '');  // 「この日の表は、当番の日の当日から直せます。」は 2026-12-10-2 で外した（前もって直せるようにしたため）
   }
   h += `<div class="seat-msg2">${msg || ''}</div>`;
   box.innerHTML = h;
   seatFitInfo(box);
+  seatFitSone(box);
+}
+// 「8回」「9回」（2026-12-10-6。⑧と同じ）：その日の表の bot.n。選んでいないときは、時刻の行が9行以上なら9回、ほかは8回
+function seatCount(p) {
+  const n = Number(p && p.bot && p.bot.n);
+  if (n === 8 || n === 9) return n;
+  const full = ((p && p.rows) || []).filter(x => x && (String(x.t || '').trim() || x.c)).length;
+  return full >= 9 ? 9 : 8;
+}
+// 選ぶとその日の表（seat_days）に入れる。その日の表が無いときは、今出している表を写してその日の表を作る（直せる人だけ）
+async function seatSetCount(n) {
+  if (n !== 8 && n !== 9 || !currentMember) return;
+  const [, m, d] = seatCur.split('-').map(Number), list = (seatTables && seatTables[m]) || [], i = seatFind(list, d);
+  const rec = seatDayRec[seatCur], src = rec || seatRefFor(m, i) || (i >= 0 ? list[i] : null); if (!src) return;
+  if (rec && rec.bot && Number(rec.bot.n) === n) return;
+  const data = JSON.parse(JSON.stringify(rec || { rows: src.rows || [], bot: src.bot || {} }));
+  data.bot = data.bot || {}; data.bot.n = String(n);
+  try {
+    const { error } = await sbClient.from('seat_days').upsert({ duty_date: seatCur, member_id: currentMember.id, data, updated_at: new Date().toISOString() }, { onConflict: 'duty_date' });
+    if (error) throw error;
+    seatDayRec[seatCur] = data; renderSeat();
+  } catch (e) {
+    renderSeat('<span class="msg-error">保存できませんでした。電波を確かめて、もう一度押してください。</span>');
+  }
+}
+// 「東礼拝場南」が狭い画面で入りきらず表が右へはみ出すときは、その字だけを少しずつ小さくする。見出しの方角の字も同じ大きさに（2026-12-10-6。⑧と同じ）
+function seatFitSone(box) {
+  const tb = box.querySelector('table.seat.view'); if (!tb) return;
+  const ones = [...tb.querySelectorAll('.sone')], hd = [...tb.querySelectorAll('thead .shd')]; if (!ones.length) return;
+  ones.forEach(x => x.style.fontSize = ''); hd.forEach(x => x.style.fontSize = '');
+  const base = parseFloat(getComputedStyle(ones[0]).fontSize), fitHd = () => { const fs = getComputedStyle(ones[0]).fontSize; hd.forEach(x => x.style.fontSize = fs); };
+  let k = 1; fitHd();
+  while (tb.getBoundingClientRect().width > tb.parentElement.clientWidth + 1 && k > 0.6) { k = Math.round((k - 0.04) * 100) / 100; ones.forEach(x => x.style.fontSize = (base * k) + 'px'); fitHd(); }
 }
 // 油量・お下り・○日の行を1行に収める：はみ出すときは字を少しずつ小さくする（2026-12-09-34）
 function seatFitInfo(box) {
@@ -4156,6 +4236,7 @@ async function seatSave() {
     rows: seatDraft.rows.map(r => { const v = String(r.t || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatTime(v) || v), c: r.c || '' }; }),
     bot: Object.fromEntries(Object.entries(seatDraft.bot || {}).map(([k, v]) => [k, String(v || '').trim()])),
   };
+  const old = seatDayRec[seatCur]; if (old && old.memo) data.memo = JSON.parse(JSON.stringify(old.memo));  // ⑧の拡大で書いたﾒﾓは残す（2026-12-10-6）
   try {
     const { error } = await sbClient.from('seat_days').upsert({ duty_date: seatCur, member_id: currentMember.id, data, updated_at: new Date().toISOString() }, { onConflict: 'duty_date' });
     if (error) throw error;
