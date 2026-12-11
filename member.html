@@ -1323,7 +1323,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-5';
+const APP_FILE_VERSION = '2026-12-11-6';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4139,7 +4139,8 @@ function closeSeat() {
 function seatToggleEmpty() { seatShowEmpty = !seatShowEmpty; renderSeat(); }
 // 表示1（全部）→ 表示2（〇だけ）→ 表示3（時間・場所・摘要の一覧）→ 表示1 …（2026-12-11-4。利用者の希望）。ボタンには次に押したときの名前を出す
 let seatMode = 1;
-function seatToggleOnly() { const bx = document.getElementById('seat-body'); seatMode = seatMode % 3 + 1; seatOnlyOn = seatMode === 2; renderSeat(); if (bx) bx.scrollTop = 0; }
+// 2026-12-11-6（利用者の希望）：表示は2つだけ。表示1＝全部の場所の表、表示2＝時間・場所・摘要の一覧（〇だけの表示はやめた）。ボタンには今の表示の名前を出す
+function seatToggleOnly() { const bx = document.getElementById('seat-body'); seatMode = seatMode === 1 ? 2 : 1; seatOnlyOn = false; renderSeat(); if (bx) bx.scrollTop = 0; }
 // 表示3の摘要：その日の表（seat_days）の memo[行の番号].x に入れる（⑧の拡大のﾒﾓと同じ所。1/1の朝の行は '15'）。書いて欄を離れると保存する。
 // その日の表が無いときは、今出している表を写してその日の表を作る（直せる人だけ）
 async function seatSaveTek(k, v) {
@@ -4244,11 +4245,11 @@ function renderSeat(msg) {
     h = `<div class="seat-r1"><span class="seat-date">${dateTx}</span><div class="seat-t2">` +
       (canEdit ? `<button type="button" class="seat-ab" onclick="seatStartEdit()">内容修正</button>` : '') +
       `<span class="seat-cnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}"${canEdit ? ` onclick="seatSetCount(${n})"` : ' disabled'}>${n}回</button>`).join('')}</span></div></div>` +
-      `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">表示${seatMode % 3 + 1}</button>${seatInfoHtml(seatCur)}</div>`;
+      `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">表示${seatMode}</button>${seatInfoHtml(seatCur)}</div>`;
   }
   const e = v => opEsc(v || '');
   const bf = k => ed ? `<input type="text" class="stb" data-b="${k}" value="${e(b[k])}" oninput="seatSetB('${k}',this.value)">` : e(b[k]);
-  if (!ed && seatMode === 3) {
+  if (!ed && seatMode === 2) {
     // 表示3：〇か時刻のある行だけを、時間・場所・摘要の3列で（2026-12-11-4）
     const memo = (rec && rec.memo) || {}, lst = [];
     (p.rows || []).forEach((row, r) => { if (row && (String(row.t || '').trim() || row.c)) lst.push({ k: String(r), t: String(row.t || '').trim(), c: row.c || '' }); });
