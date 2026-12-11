@@ -1301,7 +1301,14 @@ function doLogout() {
   }
   try { localStorage.removeItem(REMEMBER_KEY); } catch (e) {}
   closeOpMenu();
-  if (opActiveTab) switchTab('input');
+  // 2026-12-11-11（利用者の知らせ）：ログアウトしたときに開いていた画面（当番表など）がそのまま残り、次の人がログインすると
+  // 前の人の当番表（前の人の当番日の色・通算回数）が出ていた。ログアウトでいつも「支障日入力」に戻し、前の人の中身を消す
+  switchTab('input');
+  { const rb = document.getElementById('roster-cal-body'); if (rb) rb.innerHTML = ''; }
+  myDutyRankMap = {};
+  { const tt = document.getElementById('duty-rank-toast'); if (tt) tt.classList.remove('show'); }
+  { const sbg = document.getElementById('seat-bg'); if (sbg && !sbg.classList.contains('hidden')) { seatEdit = false; seatDraft = null; sbg.classList.add('hidden'); opMenuLockUpdate(); } }
+  seatDayRec = {}; seatMyDays = []; seatCur = null;
   opMembers = null;
   opxClear();
   currentMember = null;
@@ -1328,7 +1335,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-10';
+const APP_FILE_VERSION = '2026-12-11-11';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
