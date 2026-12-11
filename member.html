@@ -469,6 +469,16 @@
   #seat-bg table.seat .so.on { border-color: #1a4fd6; color: #fff; font-weight: 900; background: #2b8ad6;  /* 文字は白、塗りは濃い水色（2026-12-09-26） */ }  /* 〇の中は水色（2026-12-09-9） */
   #seat-bg table.seat tr.semp td.spl, #seat-bg table.seat tr.semp td.sop, #seat-bg table.seat tr.semp .sd, #seat-bg table.seat tr.semp .so, #seat-bg table.seat tr.semp .nc { color: transparent; }
   #seat-bg table.seatb { margin-top: 6px; }
+  /* 表示3：時間・場所・摘要の一覧（2026-12-11-4。利用者の希望） */
+  #seat-bg table.seatl { border-collapse: collapse; width: 100%; font-size: 15px; border: 2px solid #4a4f58; table-layout: fixed; }
+  #seat-bg table.seatl th { background: #f4f5f8; font-size: 13px; padding: 4px 2px; border: 1px solid #9aa0aa; }
+  #seat-bg table.seatl td { border: 1px solid #9aa0aa; padding: 6px 4px; vertical-align: middle; }
+  #seat-bg table.seatl td.lt { text-align: center; color: #1a4fd6; font-weight: 700; line-height: 1.15; }
+  #seat-bg table.seatl td.lp { text-align: center; font-weight: 700; font-size: 17px; white-space: nowrap; }
+  #seat-bg table.seatl td.lp .srh { font-size: 10px; font-weight: 700; }
+  #seat-bg table.seatl td.lp.red { color: #d32f2f; }
+  #seat-bg table.seatl td.lm { font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+  #seat-bg table.seatl td.lm textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; border: 1px solid #d9dde3; border-radius: 5px; padding: 3px 5px; resize: none; overflow: hidden; min-height: 2em; margin: 0; }
   #seat-bg table.seatb th { font-weight: 700; padding: 3px 2px; font-size: 12px; background: #f5f6f8; }
   #seat-bg table.seatb td { padding: 3px 2px; color: #1a4fd6; font-weight: 700; font-variant-numeric: tabular-nums; }
   #seat-bg .seat-btns { display: flex; justify-content: center; gap: 6px 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -1313,7 +1323,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-3';
+const APP_FILE_VERSION = '2026-12-11-4';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4081,7 +4091,7 @@ async function openSeat(want) {  // want：その日の表を出す（通算回�
   document.body.classList.add('op-menu-open');
   const box = document.getElementById('seat-body');
   box.innerHTML = '<div class="seat-msg">読み込み中…</div>';
-  seatShowEmpty = false; seatOnlyOn = false;
+  seatShowEmpty = false; seatOnlyOn = false; seatMode = 1;
   try {
     await loadRosterDecisions();  // 決定された月を新しく読み直す（開いたまま決定された場合のため）
     seatEdit = false; seatDraft = null;
@@ -4127,7 +4137,31 @@ function closeSeat() {
   opMenuLockUpdate();
 }
 function seatToggleEmpty() { seatShowEmpty = !seatShowEmpty; renderSeat(); }
-function seatToggleOnly() { seatOnlyOn = !seatOnlyOn; renderSeat(); }
+// 表示1（全部）→ 表示2（〇だけ）→ 表示3（時間・場所・摘要の一覧）→ 表示1 …（2026-12-11-4。利用者の希望）。ボタンには次に押したときの名前を出す
+let seatMode = 1;
+function seatToggleOnly() { const bx = document.getElementById('seat-body'); seatMode = seatMode % 3 + 1; seatOnlyOn = seatMode === 2; renderSeat(); if (bx) bx.scrollTop = 0; }
+// 表示3の摘要：その日の表（seat_days）の memo[行の番号].x に入れる（⑧の拡大のﾒﾓと同じ所。1/1の朝の行は '15'）。書いて欄を離れると保存する。
+// その日の表が無いときは、今出している表を写してその日の表を作る（直せる人だけ）
+async function seatSaveTek(k, v) {
+  if (!currentMember) return;
+  const [, m, d] = seatCur.split('-').map(Number), list = (seatTables && seatTables[m]) || [], i = seatFind(list, d);
+  const rec = seatDayRec[seatCur], src = rec || seatDefFor(m, i) || (i >= 0 ? list[i] : null); if (!src) return;
+  const data = JSON.parse(JSON.stringify(rec || { rows: src.rows || [], bot: src.bot || {} }));
+  const x = String(v || '').replace(/\r/g, '').trim().slice(0, 200);
+  const mo = data.memo || {}, cur = mo[k] || {};
+  if (String(cur.x || '') === x) return;
+  if (x) mo[k] = Object.assign({}, cur, { x }); else { const o = Object.assign({}, cur); delete o.x; if ((o.g && o.g.length) || o.k) mo[k] = Object.assign(o, { x: '' }); else delete mo[k]; }
+  if (Object.keys(mo).length) data.memo = mo; else delete data.memo;
+  try {
+    const { error } = await sbClient.from('seat_days').upsert({ duty_date: seatCur, member_id: currentMember.id, data, updated_at: new Date().toISOString() }, { onConflict: 'duty_date' });
+    if (error) throw error;
+    seatDayRec[seatCur] = data;
+    const ms = document.querySelector('#seat-body .seat-msg2'); if (ms) ms.innerHTML = '<span style="color:var(--accent-dark)">摘要を保存しました ✓</span>';
+  } catch (e) {
+    const ms = document.querySelector('#seat-body .seat-msg2'); if (ms) ms.innerHTML = '<span class="msg-error">摘要を保存できませんでした。電波を確かめて、もう一度書いてください。</span>';
+  }
+}
+function seatTekAuto(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
 // 描き直す前に、画面の欄に書いてある字を下書きに読み取る（2026-12-10。日本語の変換中に〇などを押すと、書いたばかりの字が入らずに消えることがあったため）
 function seatSyncDom(box, dr){
   if (!box || !dr) return;
@@ -4210,12 +4244,25 @@ function renderSeat(msg) {
     h = `<div class="seat-r1"><span class="seat-date">${dateTx}</span><div class="seat-t2">` +
       (canEdit ? `<button type="button" class="seat-ab" onclick="seatStartEdit()">内容修正</button>` : '') +
       `<span class="seat-cnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}"${canEdit ? ` onclick="seatSetCount(${n})"` : ' disabled'}>${n}回</button>`).join('')}</span></div></div>` +
-      `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">${seatOnlyOn ? '表示1' : '表示2'}</button>${seatInfoHtml(seatCur)}</div>`;
+      `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">表示${seatMode % 3 + 1}</button>${seatInfoHtml(seatCur)}</div>`;
   }
   const e = v => opEsc(v || '');
   const bf = k => ed ? `<input type="text" class="stb" data-b="${k}" value="${e(b[k])}" oninput="seatSetB('${k}',this.value)">` : e(b[k]);
-  h += `<table class="seat${ed ? ' ed' : ' view'}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>
-    <table class="seatb${ed ? ' ed' : ''}"><tbody>
+  if (!ed && seatMode === 3) {
+    // 表示3：〇か時刻のある行だけを、時間・場所・摘要の3列で（2026-12-11-4）
+    const memo = (rec && rec.memo) || {}, lst = [];
+    (p.rows || []).forEach((row, r) => { if (row && (String(row.t || '').trim() || row.c)) lst.push({ k: String(r), t: String(row.t || '').trim(), c: row.c || '' }); });
+    { const nb = p.bot || {}; if (String(nb.nyT || '').trim() || nb.nyC) lst.push({ k: '15', t: '1/1 ' + String(nb.nyT || '').trim(), c: nb.nyC || '', ny: true }); }
+    const place = c => { const [pi, oi] = String(c || '').split('-').map(Number), pl = SEAT_PLACES[pi]; if (!pl) return { h: '', red: false }; const ch = pl[1 + oi] || ''; return { h: `${pl[0]}<span class="srh">礼拝場</span>${ch}`, red: pl[0] === '南' || ch === '南' }; };
+    h += `<table class="seatl"><colgroup><col style="width:19%"><col style="width:31%"><col></colgroup><thead><tr><th>時間</th><th>場所</th><th>摘要</th></tr></thead><tbody>` + lst.map(x => {
+      const pc = place(x.c), mx = (memo[x.k] && memo[x.k].x) || '';
+      const tt = x.ny ? `<span style="color:#b3261e;font-size:11px">1/1</span><br>${e(x.t.slice(4))}` : (/^\d{1,2}:\d{2}$/.test(x.t) ? e(x.t) : seatTxLines(x.t));
+      const mm = canEdit ? `<textarea rows="1" data-k="${x.k}" oninput="seatTekAuto(this)" onchange="seatSaveTek(this.dataset.k,this.value)">${e(mx)}</textarea>` : e(mx);
+      return `<tr><td class="lt">${tt}</td><td class="lp${pc.red ? ' red' : ''}">${pc.h}</td><td class="lm">${mm}</td></tr>`;
+    }).join('') + `</tbody></table>`;
+  } else
+  h += `<table class="seat${ed ? ' ed' : ' view'}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  h += `<table class="seatb${ed ? ' ed' : ''}"><tbody>
       <tr><th>朝　勤</th><td colspan="2">${e(asa)}</td><th>夕　勤</th><td colspan="2">${e(yu)}</td></tr>
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
       <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" data-b="asasoM" value="${e(String(b.asasoM || '').trim() || asoAuto)}" data-auto="${e(asoAuto)}" oninput="seatSetB('asasoM',this.value)">` : e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
@@ -4229,6 +4276,7 @@ function renderSeat(msg) {
   seatFitInfo(box);
   seatFitSone(box);
   box.querySelectorAll('textarea.stt').forEach(seatTxAuto);
+  box.querySelectorAll('table.seatl textarea').forEach(seatTekAuto);
 }
 // 「8回」「9回」（2026-12-10-6。⑧と同じ）：その日の表の bot.n。選んでいないときは、時刻の行が9行以上なら9回、ほかは8回
 function seatCount(p) {
@@ -4276,8 +4324,9 @@ function seatStartEdit() {
   const src = seatDayRec[seatCur] || seatDefFor(m, i) || (i >= 0 ? list[i] : { rows: [], bot: {} });
   seatDraft = JSON.parse(JSON.stringify({ rows: src.rows || [], bot: src.bot || {} }));
   // 直す画面も、時刻のある行のすぐ下に空行を1つずつ入れて並べる（2026-12-10-7。利用者の希望）。行の数は回数×2（時刻の行が多い日はその分だけ）
-  const full = seatDraft.rows.filter(x => x && (String(x.t || '').trim() || x.c)), rows = [];
-  full.forEach(x => { rows.push({ t: x.t || '', c: x.c || '' }); rows.push({ t: '', c: '' }); });
+  const mo0 = (seatDayRec[seatCur] && seatDayRec[seatCur].memo) || {};  // 摘要（ﾒﾓ）は行と一緒に動かす（2026-12-11-4）
+  const full = seatDraft.rows.map((x, k) => x && (String(x.t || '').trim() || x.c) ? Object.assign({}, x, { _m: mo0[k] || null }) : null).filter(Boolean), rows = [];
+  full.forEach(x => { rows.push({ t: x.t || '', c: x.c || '', _m: x._m }); rows.push({ t: '', c: '' }); });
   while (rows.length < seatCount(seatDraft) * 2) rows.push({ t: '', c: '' });
   seatDraft.rows = rows;
   seatEdit = true; renderSeat();
@@ -4292,12 +4341,16 @@ async function seatSave() {
   if (!seatDraft) return;
   const data = {
     // 保存するときは、時刻か〇のある行を上から詰めて15行に（空行は見るときに入れる。2026-12-10-7）
-    rows: (() => { const a = seatDraft.rows.map(r => { const v = String(r.t || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatTime(v) || v), c: r.c || '' }; }).filter(r => r.t || r.c).slice(0, 15);
+    rows: (() => { const a = seatDraft.rows.map(r => { const v = String(r.t || '').trim(); return { t: (v === ':' || v === '：') ? '' : (seatTime(v) || v), c: r.c || '', _m: r._m || null }; }).filter(r => r.t || r.c).slice(0, 15);
       while (a.length < 15) a.push({ t: '', c: '' }); return a; })(),
     bot: Object.fromEntries(Object.entries(seatDraft.bot || {}).map(([k, v]) => [k, String(v || '').trim()])),
   };
   if (data.bot.nyT) data.bot.nyT = seatTime(data.bot.nyT) || data.bot.nyT;  // 1/1の朝の時刻（2026-12-10-14）
-  const old = seatDayRec[seatCur]; if (old && old.memo) data.memo = JSON.parse(JSON.stringify(old.memo));  // ⑧の拡大で書いたﾒﾓは残す（2026-12-10-6）
+  // ﾒﾓ（摘要・⑧の拡大のﾒﾓ）は、行と一緒に動かした新しい行の番号で残す（2026-12-11-4。それまでは番号をそのまま残していた）。1/1の朝の行（'15'）はそのまま
+  { const old = seatDayRec[seatCur], mo = {};
+    data.rows.forEach((r, k) => { if (r._m) mo[k] = JSON.parse(JSON.stringify(r._m)); delete r._m; });
+    if (old && old.memo && old.memo['15']) mo['15'] = JSON.parse(JSON.stringify(old.memo['15']));
+    if (Object.keys(mo).length) data.memo = mo; }
   try {
     const { error } = await sbClient.from('seat_days').upsert({ duty_date: seatCur, member_id: currentMember.id, data, updated_at: new Date().toISOString() }, { onConflict: 'duty_date' });
     if (error) throw error;
