@@ -641,7 +641,7 @@
   .seatv table.seat.ed textarea.stt[rows="2"], #seat-adm textarea.stt[rows="2"] { font-size: 10.5px !important; line-height: 1.05 !important; padding: 1px 0 !important; }  /* 2行・3行のときは字を小さく（2026-12-10-6） */
   .seatv table.seat.ed textarea.stt[rows="4"], #seat-adm textarea.stt[rows="4"], .seatv table.seat.ed textarea.stt[rows="5"], #seat-adm textarea.stt[rows="5"], .seatv table.seat.ed textarea.stt[rows="6"], #seat-adm textarea.stt[rows="6"] { font-size: 7px !important; line-height: 1 !important; padding: 0 !important; }
   .seatv table.seat.ed textarea.stt[rows="3"], #seat-adm textarea.stt[rows="3"] { font-size: 8.5px !important; line-height: 1.02 !important; padding: 0 !important; }
-  .seatv table.seat.ed textarea.stt, #seat-adm textarea.stt { display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
+  .seatv table.seat.ed textarea.stt, #seat-adm textarea.stt { white-space: pre; overflow-wrap: normal; display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
   .seatv table.seat.ed button.so { width: 1.6em; height: 1.6em; border-radius: 50%; border: 1.5px dashed #c9ced8; background: #fff; font: inherit; color: #222; padding: 0; cursor: pointer; }
   .seatv table.seat.ed button.so.on { border: 1.5px solid #1a4fd6; color: #fff; font-weight: 900; background: #2b8ad6; }
   .seatv table.seatb.ed { table-layout: fixed; }
@@ -8499,7 +8499,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-2';
+const APP_FILE_VERSION = '2026-12-11-3';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
