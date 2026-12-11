@@ -474,7 +474,7 @@
   #seat-bg table.seatl th { background: #f4f5f8; font-size: 13px; padding: 4px 2px; border: 1px solid #9aa0aa; }
   #seat-bg table.seatl td { border: 1px solid #9aa0aa; padding: 6px 4px; vertical-align: middle; }
   #seat-bg table.seatl td.lt { text-align: center; color: #1a4fd6; font-weight: 700; line-height: 1.15; white-space: nowrap; padding-left: 1px; padding-right: 1px; }
-  #seat-bg table.seatl td.lp { text-align: center; font-weight: 700; font-size: 16px; white-space: nowrap; padding-left: 1px; padding-right: 1px; letter-spacing: -.02em; }
+  #seat-bg table.seatl td.lp { text-align: center; font-weight: 700; font-size: calc(16px + 2pt);  /* 東西南北の字は 2026-12-11-10 で2pt大きく（利用者の希望） */ white-space: nowrap; padding-left: 1px; padding-right: 1px; letter-spacing: -.02em; }
   #seat-bg table.seatl td.lp .srh { font-size: 10px; font-weight: 700; }
   #seat-bg table.seatl td.lp.red { color: #d32f2f; }
   #seat-bg table.seatl td.lm { font-size: 14px; white-space: pre-wrap; word-break: break-all; }
@@ -1328,7 +1328,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-9';
+const APP_FILE_VERSION = '2026-12-11-10';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
