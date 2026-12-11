@@ -1908,7 +1908,7 @@
           <summary>3-4　日祝当番月（複数年）</summary>
           <div class="howto-body">
             <ol>
-              <li>「開始年度」「表示年数」を選び、表を表示します。開いたときは「1年分」で、1年分が1画面に収まる大きさで表示されます。</li>
+              <li>「開始年度」「表示年数」を選び、表を表示します。開いたときは「1年分」で、1年分が1画面に収まる大きさで表示されます。2年分・3年分のときは、表を画面の下まで広げて表示します（入りきらない分は表の中で上下に動かして見ます）。</li>
               <li>各メンバー・各月のチェックボックスで、日祝当番を担当する月にチェックを入れます。</li>
               <li>「この表示期間をまとめて保存」で保存します。</li>
             </ol>
@@ -5650,6 +5650,13 @@ function fitYearBlockHeight(bodyId) {
     return;
   }
 
+  // 日祝当番月（複数年）で2年分以上を表示していて画面に収まらないときは、
+  // 1年分の高さで止めずに、画面の下まで表示エリアを広げる（残りは表の中で動かして見る）（2026年12月11日）
+  if (bodyId === 'mh2-body') {
+    wrap.style.maxHeight = availableMax + 'px';
+    return;
+  }
+
   // 収まらない場合は、年度の途中で切れないよう「年度のかたまり」単位で入るところまでに留める
   let bodyHeight = 0, wholeYearsShown = 0;
   for (let y = 0; y < totalYears; y++) {
@@ -8496,7 +8503,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-21';
+const APP_FILE_VERSION = '2026-12-11-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
