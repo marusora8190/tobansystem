@@ -477,6 +477,7 @@
   #seat-bg table.seatl td.lp { text-align: center; font-weight: 700; font-size: calc(16px + 2pt);  /* 東西南北の字は 2026-12-11-10 で2pt大きく（利用者の希望） */ white-space: nowrap; padding-left: 1px; padding-right: 1px; letter-spacing: -.02em; }
   #seat-bg table.seatl td.lp .srh { font-size: 10px; font-weight: 700; }
   #seat-bg table.seatl td.lp.red { color: #d32f2f; }
+  #seat-bg table.seatl td.lm.lm0 { border-bottom: 1px dashed #c9ced8; padding-bottom: 2px; } #seat-bg table.seatl td.lm.lm1 { border-top: 0; padding-top: 2px; }
   #seat-bg table.seatl td.lm { font-size: 14px; white-space: pre-wrap; word-break: break-all; }
   #seat-bg table.seatl td.lm textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; border: 1px solid #d9dde3; border-radius: 5px; padding: 3px 5px; resize: none; overflow: hidden; min-height: 2em; margin: 0; }
   #seat-bg table.seatb th { font-weight: 700; padding: 3px 2px; font-size: 12px; background: #f5f6f8; }
@@ -1335,7 +1336,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-11';
+const APP_FILE_VERSION = '2026-12-11-12';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4162,7 +4163,7 @@ async function seatSaveTek(k, v) {
   const [, m, d] = seatCur.split('-').map(Number), list = (seatTables && seatTables[m]) || [], i = seatFind(list, d);
   const rec = seatDayRec[seatCur], src = rec || seatDefFor(m, i) || (i >= 0 ? list[i] : null); if (!src) return;
   const data = JSON.parse(JSON.stringify(rec || { rows: src.rows || [], bot: src.bot || {} }));
-  const x = String(v || '').replace(/\r/g, '').trim().slice(0, 200);
+  const x = String(v || '').replace(/\r/g, '').replace(/\s+$/, '').slice(0, 200);  // 先頭の改行は残す（上の欄が空で下の欄だけのとき）
   const mo = data.memo || {}, cur = mo[k] || {};
   if (String(cur.x || '') === x) return;
   if (x) mo[k] = Object.assign({}, cur, { x }); else { const o = Object.assign({}, cur); delete o.x; if ((o.g && o.g.length) || o.k) mo[k] = Object.assign(o, { x: '' }); else delete mo[k]; }
@@ -4176,6 +4177,8 @@ async function seatSaveTek(k, v) {
     const ms = document.querySelector('#seat-body .seat-msg2'); if (ms) ms.innerHTML = '<span class="msg-error">摘要を保存できませんでした。電波を確かめて、もう一度書いてください。</span>';
   }
 }
+// 摘要は1つの時刻に2行（上の欄・下の欄。2026-12-11。利用者の希望）。しまうときは「上\n下」の1つの字（下が空なら上だけ）
+function seatTekChg(el){ const tb = el.closest('table'), k = el.dataset.k; if (!tb) return; const v = [0, 1].map(p => { const t = tb.querySelector(`textarea[data-k="${k}"][data-p="${p}"]`); return t ? String(t.value || '').replace(/\r/g, '').replace(/\n/g, ' ').trim() : ''; }); seatSaveTek(k, v[1] ? v[0] + '\n' + v[1] : v[0]); }
 function seatTekAuto(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
 // 描き直す前に、画面の欄に書いてある字を下書きに読み取る（2026-12-10。日本語の変換中に〇などを押すと、書いたばかりの字が入らずに消えることがあったため）
 function seatSyncDom(box, dr){
@@ -4274,10 +4277,10 @@ function renderSeat(msg) {
     { const nb = p.bot || {}; if (String(nb.nyT || '').trim() || nb.nyC) lst.push({ k: '15', t: '1/1 ' + String(nb.nyT || '').trim(), c: nb.nyC || '', ny: true }); }
     const place = c => { const [pi, oi] = String(c || '').split('-').map(Number), pl = SEAT_PLACES[pi]; if (!pl) return { h: '', red: false }; const ch = pl[1 + oi] || ''; return { h: `${pl[0]}<span class="srh">礼拝場</span>${ch}`, red: pl[0] === '南' || ch === '南' }; };
     h += `<table class="seatl"><colgroup><col style="width:3.7em"><col style="width:5.6em"><col></colgroup><thead><tr><th>時間</th><th>場所</th><th>摘要</th></tr></thead><tbody>` + lst.map(x => {
-      const pc = place(x.c), mx = (memo[x.k] && memo[x.k].x) || '';
+      const pc = place(x.c), mx = String((memo[x.k] && memo[x.k].x) || ''), nl = mx.indexOf('\n'), m0 = nl < 0 ? mx : mx.slice(0, nl), m1 = nl < 0 ? '' : mx.slice(nl + 1).replace(/\n/g, ' ');
       const tt = x.ny ? `<span style="color:#b3261e;font-size:11px">1/1</span><br>${e(x.t.slice(4))}` : (/^\d{1,2}:\d{2}$/.test(x.t) ? e(x.t) : seatTxLines(x.t));
-      const mm = canEdit ? `<textarea rows="1" data-k="${x.k}" oninput="seatTekAuto(this)" onchange="seatSaveTek(this.dataset.k,this.value)">${e(mx)}</textarea>` : e(mx);
-      return `<tr><td class="lt">${tt}</td><td class="lp${pc.red ? ' red' : ''}">${pc.h}</td><td class="lm">${mm}</td></tr>`;
+      const mm = p => canEdit ? `<textarea rows="1" data-k="${x.k}" data-p="${p}" oninput="seatTekAuto(this)" onchange="seatTekChg(this)">${e(p ? m1 : m0)}</textarea>` : e(p ? m1 : m0);
+      return `<tr><td class="lt" rowspan="2">${tt}</td><td class="lp${pc.red ? ' red' : ''}" rowspan="2">${pc.h}</td><td class="lm lm0">${mm(0)}</td></tr><tr><td class="lm lm1">${mm(1)}</td></tr>`;
     }).join('') + `</tbody></table>`;
   } else
   h += `<table class="seat${ed ? ' ed' : ' view'}${e1 ? ' e1' : ''}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
