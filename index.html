@@ -157,7 +157,8 @@
     opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
     z-index: 50; max-width: 88vw; text-align: center; white-space: nowrap;
   }
-  .duty-rank-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .duty-rank-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; cursor: pointer; }  /* 押すとその日の着座場所控を出す（2026-12-11-2。利用者の希望） */
+  .duty-rank-toast .hint { display: block; font-size: 11px; font-weight: 500; opacity: .9; margin-top: 2px; }
 
   /* 行事の出欠確認モーダル（題名「支障日申請」を押して出る選択の「出欠確認」から開く。
      現場確認の担当者（is_checkin_operator）専用） */
@@ -1312,7 +1313,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-1';
+const APP_FILE_VERSION = '2026-12-11-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -2006,10 +2007,12 @@ function showMyDutyRankToast(dateStr) {
   const rank = myDutyRankMap[dateStr];
   const el = document.getElementById('duty-rank-toast');
   if (!el || !rank) return;
-  el.textContent = `この日の当番が通算${rank}回目です`;
+  el.innerHTML = `この日の当番が通算${rank}回目です<span class="hint">ここを押すと着座場所控を出します</span>`;
+  el.dataset.d = dateStr;
+  el.onclick = () => { clearTimeout(_dutyRankToastTimer); el.classList.remove('show'); openSeat(el.dataset.d); };  // 押すとその日の着座場所控（2026-12-11-2。利用者の希望）
   el.classList.add('show');
   clearTimeout(_dutyRankToastTimer);
-  _dutyRankToastTimer = setTimeout(() => { el.classList.remove('show'); }, 3500);
+  _dutyRankToastTimer = setTimeout(() => { el.classList.remove('show'); }, 5000);
 }
 
 // ご自身の当番日（黄色のマス）だけに、タップ（クリック）で通算回数を表示する
@@ -4072,7 +4075,7 @@ document.addEventListener('input', e => { if (e.target && e.target.matches && e.
 function seatTxLines(t) { return seatTx2(t).split('\n').map(x => opEsc(x)).join('<br>'); }
 // 字の大きさ：いちばん長い行の字の数と行の数に合わせて小さくする（2026-12-10。利用者の希望）
 function seatTxSt(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => [...x].length)), n = L.length; if (n === 1 && w <= 3) return ''; const em = Math.max(.34, Math.min(.8, 1.9 / Math.max(w, 2.4), 1.9 / Math.max(n, 2.4))); return ` style="font-size:${em.toFixed(3)}em"`; }
-async function openSeat() {
+async function openSeat(want) {  // want：その日の表を出す（通算回数の知らせを押したとき。2026-12-11-2）
   if (!currentMember) return;
   document.getElementById('seat-bg').classList.remove('hidden');
   document.body.classList.add('op-menu-open');
@@ -4097,6 +4100,7 @@ async function openSeat() {
     const td = seatYmd(new Date());
     seatMyDays = (r.data || []).map(x => x.duty_date).filter(d => d && isRosterDateViewable(d, td)).sort();
     seatCur = seatMyDays.find(d => d >= td) || seatMyDays[seatMyDays.length - 1] || td;
+    if (typeof want === 'string' && seatMyDays.includes(want)) seatCur = want;
     seatExtra = null;
     if (seatIsExtraMember()) {
       try { const ex = await sbClient.from('app_settings').select('value').eq('key', 'seat_extra').maybeSingle(); if (ex.data && ex.data.value) seatExtra = JSON.parse(ex.data.value); } catch (e) { seatExtra = null; }
