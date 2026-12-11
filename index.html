@@ -528,6 +528,9 @@
   #seat-bg table.seat.view tbody td.sop { font-size: calc(1em + 2pt); text-align: center; vertical-align: middle; padding-left: 0 !important; padding-right: 0 !important; }
   #seat-bg table.seat.view tbody td.stm[rowspan] { height: 48px; vertical-align: middle; }
   #seat-bg table.seat.view tbody td.stm:not([rowspan]) { height: 26px; }
+  /* 表示1（2026-12-11-7）：場所の字も出す（見る画面ではふだん隠している）。〇の場所は内容修正の画面と同じ大きさ */
+  #seat-bg table.seat.view.e1 tbody td.spl { font-size: inherit; padding: 1px 0 1px 3px !important; width: auto; }
+  #seat-bg table.seat.view.e1 tbody td.sop { font-size: inherit; }
   #seat-bg table.seat td.sop .sone { font-size: calc(1em + 4pt); font-weight: 900; color: #000; white-space: nowrap; letter-spacing: -.02em; }
   #seat-bg table.seat td.sop .sone.red { color: #e00000; }
   #seat-bg table.seat td.sop .sone .srh { font-size: calc(.55em - 1pt); font-weight: 700; letter-spacing: -.04em; }
@@ -1323,7 +1326,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-6';
+const APP_FILE_VERSION = '2026-12-11-7';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4199,23 +4202,27 @@ function renderSeat(msg) {
     full.forEach(r => { order.push(r); if (gaps > 0) { order.push(-1); gaps--; } });
     while (order.length < total) order.push(-1);
   }
+  // 表示1（2026-12-11-7。利用者の希望。⑧と同じ）：内容修正の画面と同じ形（行ごとに分け、場所の字と「南・北」を出し、〇を付けた所を塗る）。
+  // 時刻も〇も無い行は何も出さない空行、時刻のマスの「：」も出さない
+  const e1 = !ed && seatMode !== 2;
   let body = '', prevFull = false;
   for (let k = 0; k < order.length; k++) {
     const r = order[k], row = (r >= 0 && (p.rows || [])[r]) || EMPTY, t = String(row.t || '').trim();
-    const under = !ed && r < 0 && prevFull; prevFull = !ed && !under && order[k + 1] === -1;
+    const under = !ed && !e1 && r < 0 && prevFull; prevFull = !ed && !e1 && !under && order[k + 1] === -1;
     // 何も書いていない2行も1つのマスにまとめる（2026-12-11。利用者の希望。8回→9回で増えた空の2行が1行に見える）
 
     if (under) { body += '<tr class="semp sund"></tr>'; continue; }  // 上の時刻の行と1つのマス
-    const rs = (!ed && order[k + 1] === -1) ? ' rowspan="2"' : '';
+    const rs = (!ed && !e1 && order[k + 1] === -1) ? ' rowspan="2"' : '';
     const hide = !ed && !t && !row.c;
+    if (e1 && hide) { body += `<tr class="e1b"><td class="stm"></td>${SEAT_PLACES.map(() => '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
     const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatSetT(${r},this.value)" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
-      : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx"${seatTxSt(t)}>${seatTxLines(t)}</span>`;
+      : !t ? (e1 ? '' : '<span class="nc">：</span>') : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx"${seatTxSt(t)}>${seatTxLines(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatSetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
     body += `<tr${hide ? ' class="semp"' : ''}><td${rs} class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) => {
       const has = String(row.c || '').startsWith(pi + '-'), pn = (!ed && seatOnlyOn && !has) ? ' pnon' : '';
       const ch = has ? pl[1 + Number(String(row.c).split('-')[1])] || '' : '';
-      const inner = (!ed && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>`
+      const inner = (!ed && !(seatMode !== 2) && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>`
         : `${so(pi, 0, pl[1])}<span class="sd">・</span>${so(pi, 1, pl[2])}`;
       return `<td${rs} class="spl${pn}">${pl[0]}</td><td${rs} class="sop${pn}">${inner}</td>`;
     }).join('') + '</tr>';
@@ -4228,7 +4235,7 @@ function renderSeat(msg) {
       body += `<tr class="sny"><td class="stm">${tmN}</td>` + SEAT_PLACES.map((pl, pi) => {
         const has = nyC.startsWith(pi + '-'), pn = (!ed && seatOnlyOn && !has) ? ' pnon' : '', ch = has ? pl[1 + Number(nyC.split('-')[1])] || '' : '';
         const so = (oi, nm) => ed ? `<button type="button" class="so${nyC === pi + '-' + oi ? ' on' : ''}" onclick="seatSetNy('${pi}-${oi}')">${nm}</button>` : `<span class="so${nyC === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
-        const inner = (!ed && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>` : `${so(0, pl[1])}<span class="sd">・</span>${so(1, pl[2])}`;
+        const inner = (!ed && !(seatMode !== 2) && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>` : `${so(0, pl[1])}<span class="sd">・</span>${so(1, pl[2])}`;
         return `<td class="spl${pn}">${pl[0]}</td><td class="sop${pn}">${inner}</td>`;
       }).join('') + '</tr>';
     } }
@@ -4262,7 +4269,7 @@ function renderSeat(msg) {
       return `<tr><td class="lt">${tt}</td><td class="lp${pc.red ? ' red' : ''}">${pc.h}</td><td class="lm">${mm}</td></tr>`;
     }).join('') + `</tbody></table>`;
   } else
-  h += `<table class="seat${ed ? ' ed' : ' view'}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  h += `<table class="seat${ed ? ' ed' : ' view'}${e1 ? ' e1' : ''}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
   h += `<table class="seatb${ed ? ' ed' : ''}"><tbody>
       <tr><th>朝　勤</th><td colspan="2">${e(asa)}</td><th>夕　勤</th><td colspan="2">${e(yu)}</td></tr>
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
