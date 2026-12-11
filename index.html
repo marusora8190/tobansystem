@@ -1312,7 +1312,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-10-17';
+const APP_FILE_VERSION = '2026-12-11-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4163,9 +4163,11 @@ function renderSeat(msg) {
   let body = '', prevFull = false;
   for (let k = 0; k < order.length; k++) {
     const r = order[k], row = (r >= 0 && (p.rows || [])[r]) || EMPTY, t = String(row.t || '').trim();
-    const under = !ed && r < 0 && prevFull; prevFull = !ed && r >= 0;
+    const under = !ed && r < 0 && prevFull; prevFull = !ed && !under && order[k + 1] === -1;
+    // 何も書いていない2行も1つのマスにまとめる（2026-12-11。利用者の希望。8回→9回で増えた空の2行が1行に見える）
+
     if (under) { body += '<tr class="semp sund"></tr>'; continue; }  // 上の時刻の行と1つのマス
-    const rs = (!ed && r >= 0 && order[k + 1] === -1) ? ' rowspan="2"' : '';
+    const rs = (!ed && order[k + 1] === -1) ? ' rowspan="2"' : '';
     const hide = !ed && !t && !row.c;
     const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatSetT(${r},this.value)" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
       : !t ? '<span class="nc">：</span>' : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx"${seatTxSt(t)}>${seatTxLines(t)}</span>`;
