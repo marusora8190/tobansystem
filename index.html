@@ -1313,7 +1313,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-2';
+const APP_FILE_VERSION = '2026-12-11-3';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -2007,7 +2007,7 @@ function showMyDutyRankToast(dateStr) {
   const rank = myDutyRankMap[dateStr];
   const el = document.getElementById('duty-rank-toast');
   if (!el || !rank) return;
-  el.innerHTML = `この日の当番が通算${rank}回目です<span class="hint">ここを押すと着座場所控を出します</span>`;
+  el.textContent = `この日の当番が通算${rank}回目です`;  // 「ここを押すと…」の字は 2026-12-11-3 で消した（利用者の希望。押すと開くのはそのまま）
   el.dataset.d = dateStr;
   el.onclick = () => { clearTimeout(_dutyRankToastTimer); el.classList.remove('show'); openSeat(el.dataset.d); };  // 押すとその日の着座場所控（2026-12-11-2。利用者の希望）
   el.classList.add('show');
