@@ -531,6 +531,8 @@
   /* 表示1（2026-12-11-7）：場所の字も出す（見る画面ではふだん隠している）。〇の場所は内容修正の画面と同じ大きさ */
   #seat-bg table.seat.view.e1 tbody td.spl { font-size: inherit; padding: 1px 0 1px 3px !important; width: auto; }
   #seat-bg table.seat.view.e1 tbody td.sop { font-size: inherit; }
+  #seat-bg table.seat.ed tr.eblank td.spl { color: transparent; }
+  #seat-bg table.seat.ed tr.eblank td.sop > * { visibility: hidden; }  /* 内容修正の空行（2026-12-11-9） */
   #seat-bg table.seat td.sop .sone { font-size: calc(1em + 4pt); font-weight: 900; color: #000; white-space: nowrap; letter-spacing: -.02em; }
   #seat-bg table.seat td.sop .sone.red { color: #e00000; }
   #seat-bg table.seat td.sop .sone .srh { font-size: calc(.55em - 1pt); font-weight: 700; letter-spacing: -.04em; }
@@ -1326,7 +1328,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-8';
+const APP_FILE_VERSION = '2026-12-11-9';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4083,7 +4085,9 @@ function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,
 function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; seatTxAuto(el); }
 // 時間の欄（textarea.stt）は、書くたびに行の数と高さを字に合わせる（2026-12-10。改行やはみ出した字が隠れていたため）
 function seatTxAuto(el){ if (!el) return; el.rows = Math.max(1, String(el.value || '').split('\n').length); el.style.height = 'auto'; if (el.scrollHeight > el.clientHeight + 1) el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
-document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stt')) seatTxAuto(e.target); });
+document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stt')) { seatTxAuto(e.target); seatEBlank(e.target); } });
+// 内容修正の画面でも、時刻も〇も無い行は空行に見せる（場所の字と「南・北」を隠す。2026-12-11。利用者の希望）。時刻を書くとその場で出る
+function seatEBlank(el){ const tr = el && el.closest && el.closest('tr'); if (!tr) return; tr.classList.toggle('eblank', !String(el.value || '').trim() && !tr.querySelector('.so.on')); }
 
 function seatTxLines(t) { return seatTx2(t).split('\n').map(x => opEsc(x)).join('<br>'); }
 // 字の大きさ：いちばん長い行の字の数と行の数に合わせて小さくする（2026-12-10。利用者の希望）
@@ -4215,11 +4219,11 @@ function renderSeat(msg) {
     const rs = (!ed && !e1 && order[k + 1] === -1) ? ' rowspan="2"' : '';
     const hide = !ed && !t && !row.c;
     if (e1 && hide) { body += `<tr class="e1b"><td class="stm"></td>${SEAT_PLACES.map(() => '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
-    const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatSetT(${r},this.value)" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
+    const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" oninput="seatSetT(${r},this.value)" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
       : !t ? (e1 ? '' : '<span class="nc">：</span>') : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx"${seatTxSt(t)}>${seatTxLines(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatSetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
-    body += `<tr${hide ? ' class="semp"' : ''}><td${rs} class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) => {
+    body += `<tr${hide ? ' class="semp"' : (ed && !t && !row.c) ? ' class="eblank"' : ''}><td${rs} class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) => {
       const has = String(row.c || '').startsWith(pi + '-'), pn = (!ed && seatOnlyOn && !has) ? ' pnon' : '';
       const ch = has ? pl[1 + Number(String(row.c).split('-')[1])] || '' : '';
       const inner = (!ed && !(seatMode !== 2) && has) ? `<span class="sone${(pl[0] === '南' || ch === '南') ? ' red' : ''}">${pl[0]}<span class="srh">礼拝場</span>${ch}</span>`
