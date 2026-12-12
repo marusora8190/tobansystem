@@ -1621,7 +1621,7 @@
         <div class="sys-step">STEP 1　当番表作成者が、admin.htmlで年間の当番割り当てを作成・編集する</div>
         <div class="sys-step-desc">割り当てた内容はSupabaseの「annual_roster」というデータに保存されます。</div>
         <div class="sys-step">STEP 2　月が近づいたら「当番表(当初)決定」ボタンを押す</div>
-        <div class="sys-step-desc">決定した記録はSupabaseの「roster_decisions」に保存されます。</div>
+        <div class="sys-step-desc">決定した記録はSupabaseの「roster_decisions」に保存されます。ボタンの下の「⏰ 決定の予約」で日にちと時刻を決めておくと、その時刻に自動で決定されます（予約はSupabaseの「roster_decide_timers」に入り、1分おきに確かめます。時刻を変える・取り消すこともでき、現場確認の担当者もmember.htmlの「カレンダー表示」から同じ予約をできます。予約の時刻より前にボタンで決定すると、予約は消えます）。</div>
         <div class="sys-step">STEP 3　「決定」されて、はじめてmember.html側に当番者名が表示される</div>
         <div class="sys-step-desc">決定前の月は、まだ調整中のため詰員側には当番者名が一切表示されません。すでに終わった過去の日については、決定記録がなくても表示されます。</div>
         <div class="sys-step">STEP 4　各詰員がmember.htmlで自分の当番日を確認する</div>
@@ -1868,7 +1868,7 @@
               <li>氏名の横の🔒アイコンでその日だけを個別にロック／解除できます。「🔒 表示中の当番者を一括ロック」で、当番者が決まっていてまだロックされていない日をまとめてロックできます。</li>
               <li>「操作パネルを隠す」で対象年月の選択欄やボタン部分を一時的に隠せます。「CSV出力」（表示中の月のみ）「📊 全期間の当番記録をExcel出力」（annual_rosterに記録されている当番決定済みの全期間を、日付・曜日・当番者のID／氏名／部署／電話までまとめて1つのExcelファイルに書き出す）「🖨 印刷①」「📥 運用前データを読み込む」も利用できます。</li>
               <li>「🖨 印刷①」では、当番表がB5縦1枚（左に1日〜15日、右に16日以降）で印刷されます。各日の部署名・連絡先は、欄の幅に1行で収まるよう文字の大きさが自動で調整されます（短い部署名は通常の大きさのまま、長い部署名ほど小さく印刷されます）。右端の列には、「当番を設定」ウィンドウで入力したメモ（備考）が印刷されます。</li>
-              <li>内容が固まったら「当番表(当初)決定」を押すと、その月の当番表が確定し、各詰員のmember.html画面にも当番者名が表示されるようになります。12月は、12/28〜翌1/4（年末年始）の分も一緒に決定されます（取り消しも一緒）。</li>
+              <li>内容が固まったら「当番表(当初)決定」を押すと、その月の当番表が確定し、各詰員のmember.html画面にも当番者名が表示されるようになります。12月は、12/28〜翌1/4（年末年始）の分も一緒に決定されます（取り消しも一緒）。「⏰ 決定の予約」で日にちと時刻を決めておくと、その時刻に自動で決定されます（時刻を変える・予約を取り消すこともできます）。</li>
               <li>12月のカレンダーは、12月1日〜翌年1月4日までを表示します（印刷①・CSV出力・当番表作成も同じ範囲です）。12月を決定済みにしたときは、年末年始の分の決定の状態も一緒に表示されます。年末年始の分がまだ決定されていないときは「年末年始の分も決定する」ボタンが出るので、押して決定してください。</li>
             </ol>
             <div class="howto-note">手入力で当番者を選ぶ際、その人がその日を支障日として登録している場合は「この日は支障日です。それでもよろしいですか？」、日曜・祝日なのに日祝当番の設定を持っていない場合は「この日は休日です。それでもよろしいですか？」という確認が表示されます。ロックされた日は、「当番表作成」で自動作成を行っても内容が変わりません。</div>
@@ -4429,8 +4429,87 @@ function renderCalDecideBar() {
   } else {
     // 「決定」ボタン・その説明文・（隣の#print-scale-hintの）印刷設定案内を1行に並べて表示する
     el.innerHTML = `<button class="btn btn-primary" style="font-size:15px;padding:10px 20px;font-weight:700" onclick="decideRosterPeriod('${periodKey}', '${label}')">📢 ${label}の当番表(当初)決定</button>
-      <span style="font-size:12px;color:var(--text-muted)">決定するまで、詰員側の当番表には${label}の当番者名は表示されません。${calMonth === 11 ? '12月は、12/28〜翌1/4 の年末年始の分も一緒に決定します。' : ''}</span>`;
+      <span style="font-size:12px;color:var(--text-muted)">決定するまで、詰員側の当番表には${label}の当番者名は表示されません。${calMonth === 11 ? '12月は、12/28〜翌1/4 の年末年始の分も一緒に決定します。' : ''}</span>
+      <span id="cal-timer-box" style="flex:1 1 100%"></span>`;
+    renderCalTimerBox(periodKey);
+    refreshCalDecideTimers(periodKey);
   }
+}
+
+// =============================================
+// 当番表(当初)決定の予約（タイマー。2026年12月12日〜）
+// 日にちと時刻を選んで予約すると、その時刻にデータベースが自動で決定する（pg_cron が1分おきに
+// run_due_roster_decide_timers を呼ぶ。中身は「決定」ボタンと同じで、12月は年末年始の分も一緒・
+// 当番回数の確定記録も作る）。予約は roster_decide_timers に入る（担当者の画面 member.html からも
+// 予約・時刻の変更・取り消しができる）。予約の時刻より前に「決定」ボタンを押すと、予約は自動で消える
+// =============================================
+let calDecideTimers = {};      // { 'YYYY-MM': { run_at, set_by, last_error } }
+let calTimerEditing = null;    // 時刻を入れ直している月の periodKey
+function calTimerFmt(iso) {
+  const d = new Date(iso);
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${DOW_JP[d.getDay()]}）${d.getHours()}時${String(d.getMinutes()).padStart(2, '0')}分`;
+}
+async function refreshCalDecideTimers(periodKey) {
+  try {
+    const { data, error } = await sbClient.from('roster_decide_timers').select('period_key,run_at,set_by,last_error');
+    if (error) return;
+    const next = {};
+    (data || []).forEach(r => { next[r.period_key] = r; });
+    const changed = JSON.stringify(next) !== JSON.stringify(calDecideTimers);
+    calDecideTimers = next;
+    if (changed && periodKey === monthPeriodKey(calYear, calMonth)) renderCalTimerBox(periodKey);
+  } catch (e) { /* 予約が読めなくても、カレンダーは出す */ }
+}
+function renderCalTimerBox(periodKey) {
+  const el = document.getElementById('cal-timer-box');
+  if (!el) return;
+  const t = calDecideTimers[periodKey];
+  const box = 'display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;border:1px solid #c3c8ea;background:#f7f6fd;border-radius:6px;padding:5px 10px';
+  if (t && calTimerEditing !== periodKey) {
+    el.innerHTML = `<div style="${box}"><span>⏰ <b>${calTimerFmt(t.run_at)}</b>に自動で決定する予約があります。${t.set_by ? '（予約：' + escapeHtmlDutyStart(t.set_by) + '）' : ''}</span>` +
+      (t.last_error ? '<span style="color:var(--danger);font-weight:700">⚠ 予約の時刻に決定できませんでした。「決定」ボタンを押すか、予約を取り消してください。</span>' : '') +
+      `<button class="btn btn-sm" onclick="calTimerEdit('${periodKey}')">時刻を変える</button><button class="btn btn-sm" onclick="calTimerCancel('${periodKey}')">予約を取り消す</button></div>`;
+    return;
+  }
+  if (!t && calTimerEditing !== periodKey) {
+    el.innerHTML = `<div style="${box}"><span>⏰ 決定の予約：日にちと時刻を決めて、自動で決定できます。</span><button class="btn btn-sm" onclick="calTimerEdit('${periodKey}')">予約する</button></div>`;
+    return;
+  }
+  let dv = '', tv = '09:00';
+  if (t) { const d = new Date(t.run_at); dv = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; tv = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+  el.innerHTML = `<div style="${box}"><span>⏰ 決定する日にちと時刻：</span><input type="date" id="cal-timer-date" value="${dv}" style="width:auto"><input type="time" id="cal-timer-time" value="${tv}" step="60" style="width:auto">` +
+    `<button class="btn btn-primary btn-sm" onclick="calTimerSave('${periodKey}')">予約する</button><button class="btn btn-sm" onclick="calTimerEdit(null)">やめる</button></div>`;
+}
+function calTimerEdit(periodKey) {
+  calTimerEditing = periodKey;
+  renderCalTimerBox(monthPeriodKey(calYear, calMonth));
+}
+async function calTimerSave(periodKey) {
+  const dv = (document.getElementById('cal-timer-date') || {}).value || '';
+  const tv = (document.getElementById('cal-timer-time') || {}).value || '';
+  if (!dv || !tv) { alert('日にちと時刻を選んでください。'); return; }
+  const when = new Date(`${dv}T${tv}:00`);
+  if (isNaN(when.getTime())) { alert('日にちと時刻を正しく選んでください。'); return; }
+  if (when.getTime() <= Date.now() + 60000) { alert('今より後の時刻を選んでください。'); return; }
+  if (rosterDecisions[periodKey]) { alert('この月は、すでに決定済みです。'); return; }
+  const [y, m] = periodKey.split('-').map(Number);
+  const label = `${y}年${m}月`;
+  const nyeNote = m === 12 ? '\n（12月28日〜翌年1月4日の年末年始の分も、一緒に決定します）' : '';
+  if (!confirm(`${calTimerFmt(when.toISOString())}に、${label}の当番表を自動で決定し、詰員へ公開します。よろしいですか？${nyeNote}`)) return;
+  const { error } = await sbClient.from('roster_decide_timers').upsert([{ period_key: periodKey, run_at: when.toISOString(), set_by: '管理画面', set_at: new Date().toISOString(), last_error: null }], { onConflict: 'period_key' });
+  if (error) { alert('予約できませんでした: ' + error.message); return; }
+  calTimerEditing = null;
+  await refreshCalDecideTimers(periodKey);
+  renderCalTimerBox(periodKey);
+}
+async function calTimerCancel(periodKey) {
+  const [y, m] = periodKey.split('-').map(Number);
+  if (!confirm(`${y}年${m}月の決定の予約を取り消しますか？（当番表はまだ決定されません）`)) return;
+  const { error } = await sbClient.from('roster_decide_timers').delete().eq('period_key', periodKey);
+  if (error) { alert('取り消せませんでした: ' + error.message); return; }
+  calTimerEditing = null;
+  await refreshCalDecideTimers(periodKey);
+  renderCalTimerBox(periodKey);
 }
 
 // =============================================
@@ -8499,7 +8578,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-11-3';
+const APP_FILE_VERSION = '2026-12-12-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
