@@ -1349,7 +1349,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-3';
+const APP_FILE_VERSION = '2026-12-12-4';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4371,7 +4371,9 @@ function renderSeat(msg) {
     (p.rows || []).forEach((row, r) => { if (row && (String(row.t || '').trim() || row.c)) lst.push({ k: String(r), t: String(row.t || '').trim(), c: row.c || '' }); });
     { const nb = p.bot || {}; if (String(nb.nyT || '').trim() || nb.nyC) lst.push({ k: '15', t: '1/1 ' + String(nb.nyT || '').trim(), c: nb.nyC || '', ny: true }); }
     const place = c => { const [pi, oi] = String(c || '').split('-').map(Number), pl = SEAT_PLACES[pi]; if (!pl) return { h: '', red: false }; const ch = pl[1 + oi] || ''; return { h: `${pl[0]}<span class="srh">礼拝場</span>${ch}`, red: pl[0] === '南' || ch === '南' }; };
-    h += `<table class="seatl"><colgroup><col style="width:3.7em"><col style="width:5.6em"><col></colgroup><thead><tr><th>時間</th><th>場所</th><th>摘要</th></tr></thead><tbody>` + lst.map(x => {
+    // 時間の欄に字（「かぐらづとめ後」など）があるときは、1行に4文字入る幅にして、そのぶん摘要の幅を狭くする（2026-12-12-4。利用者の希望）
+    const ltW = lst.some(x => !x.ny && x.t && !/^\d{1,2}:\d{2}$/.test(x.t)) ? '4.6em' : '3.7em';
+    h += `<table class="seatl"><colgroup><col style="width:${ltW}"><col style="width:5.6em"><col></colgroup><thead><tr><th>時間</th><th>場所</th><th>摘要</th></tr></thead><tbody>` + lst.map(x => {
       const pc = place(x.c), mx = String((memo[x.k] && memo[x.k].x) || ''), nl = mx.indexOf('\n'), m0 = nl < 0 ? mx : mx.slice(0, nl), m1 = nl < 0 ? '' : mx.slice(nl + 1).replace(/\n/g, ' ');
       const tt = x.ny ? `<span style="color:#b3261e;font-size:11px">1/1</span><br>${e(x.t.slice(4))}` : (/^\d{1,2}:\d{2}$/.test(x.t) ? e(x.t) : seatTxLines(x.t));
       const mm = p => canEdit ? `<textarea rows="1" data-k="${x.k}" data-p="${p}" oninput="seatTekAuto(this)" onchange="seatTekChg(this)">${e(p ? m1 : m0)}</textarea>` : e(p ? m1 : m0);
