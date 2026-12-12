@@ -8578,7 +8578,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-1';
+const APP_FILE_VERSION = '2026-12-12-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8780,7 +8780,7 @@ function seatAdmSpread(list) {
   (list || []).forEach(p => {
     const full = (p.rows || []).filter(x => x && (String(x.t || '').trim() || x.c)), rows = [];
     full.forEach(x => { rows.push({ t: x.t || '', c: x.c || '' }); rows.push({ t: '', c: '' }); });
-    const n = Number(p.bot && p.bot.n), cnt = (n === 8 || n === 9) ? n : (full.length >= 9 ? 9 : 8);
+    const n = Number(p.bot && p.bot.n), cnt = (n === 7 || n === 8 || n === 9) ? n : (full.length >= 9 ? 9 : 8);  // 7回は 2026-12-12-2 から（利用者の希望）
     while (rows.length < cnt * 2) rows.push({ t: '', c: '' });
     p.rows = rows;
   });
@@ -8788,7 +8788,7 @@ function seatAdmSpread(list) {
 }
 // 右のサンプル欄・「サンプルとして保存」は 2026-12-10-14 で外した（ひな形とサンプルを1つにまとめたため）
 function seatAdmCount(n) {
-  const p = seatAdmCur(); if (!p || (n !== 8 && n !== 9)) return;
+  const p = seatAdmCur(); if (!p || (n !== 7 && n !== 8 && n !== 9)) return;
   p.bot = p.bot || {}; if (Number(p.bot.n) === n) return;
   p.bot.n = String(n); seatAdmSpread([p]); seatAdm.dirty = true; seatAdmDraw();
 }
@@ -8813,9 +8813,9 @@ function seatAdmDraw(msgHtml) {
   }).join('')}</tbody></table></details>` + h;
   h += `<div class="sa-pers">${list.map((q, k) => `<button type="button" class="${k === seatAdm.i ? 'on' : ''}" onclick="seatAdmPer(${k})">${seatAdmEsc(seatAdmShort(q))}<span class="ka${ka(seatAdm.m, q) ? '' : ' no'}">${ka(seatAdm.m, q) ? '有' : '無'}</span></button>`).join('')}</div>`;
   if (!p) { el.dataset.k = (p ? seatAdm.m + '-' + seatAdm.i : ''); el.innerHTML = h + '<div>この月の期間がありません。下で日を足してください。</div>' + seatAdmTools(null) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`; return; }
-  // 「8回」「9回」（2026-12-10-9。利用者の希望）：その期間の表の bot.n。選ぶと行の数（回数×2）を並べ直す。詰員の画面・⑧で記録の無い日に出すときもこの回数
-  const nN = Number(p.bot && p.bot.n), cntA = (nN === 8 || nN === 9) ? nN : ((p.rows || []).filter(x => x && (String(x.t || '').trim() || x.c)).length >= 9 ? 9 : 8);
-  h += `<div style="font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${seatAdm.m}月 ${seatAdmEsc(seatAdmShort(p))} の表<span class="seat-cnt-adm">${[8, 9].map(n => `<button type="button" class="${cntA === n ? 'on' : ''}" onclick="seatAdmCount(${n})">${n}回</button>`).join('')}</span></div>`;
+  // 「7回」「8回」「9回」（8回・9回は 2026-12-10-9、7回は 2026-12-12-2。利用者の希望）：その期間の表の bot.n。選ぶと行の数（回数×2）を並べ直す。詰員の画面・⑧で記録の無い日に出すときもこの回数
+  const nN = Number(p.bot && p.bot.n), cntA = (nN === 7 || nN === 8 || nN === 9) ? nN : ((p.rows || []).filter(x => x && (String(x.t || '').trim() || x.c)).length >= 9 ? 9 : 8);
+  h += `<div style="font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${seatAdm.m}月 ${seatAdmEsc(seatAdmShort(p))} の表<span class="seat-cnt-adm">${[7, 8, 9].map(n => `<button type="button" class="${cntA === n ? 'on' : ''}" onclick="seatAdmCount(${n})">${n}回</button>`).join('')}</span></div>`;
   if (p.mv) h += `<div style="font-size:14px;margin-bottom:8px;padding:6px 10px;background:#fff8e1;border:1px solid #f0d58a;border-radius:6px">今年の${seatAdmEsc(p.nm)}の日：${seatAdm.m}月<input type="text" inputmode="numeric" value="${p.f}" style="width:3.2em;margin:0 4px;text-align:center" onchange="seatAdmRange('f',this.value)">日<div style="font-size:12px;color:var(--text-muted);margin-top:2px">毎年変わります。その年の日に直して「保存する」を押してください。サンプルはそのまま新しい日に移ります。</div></div>`;
   // 今のサンプルがいつの誰の記録か（2026-12-10-14）
   { const kp = seatAdmKeepFor(seatAdm.m, p); let note;

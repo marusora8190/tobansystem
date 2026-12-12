@@ -1349,7 +1349,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-2';
+const APP_FILE_VERSION = '2026-12-12-3';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4360,7 +4360,7 @@ function renderSeat(msg) {
   } else {
     h = `<div class="seat-r1"><span class="seat-date">${dateTx}</span><div class="seat-t2">` +
       (canEdit ? `<button type="button" class="seat-ab" onclick="seatStartEdit()">内容修正</button>` : '') +
-      `<span class="seat-cnt">${[8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}"${canEdit ? ` onclick="seatSetCount(${n})"` : ' disabled'}>${n}回</button>`).join('')}</span></div></div>` +
+      `<span class="seat-cnt">${[7, 8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}"${canEdit ? ` onclick="seatSetCount(${n})"` : ' disabled'}>${n}回</button>`).join('')}</span></div></div>` +
       `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">表示${seatMode}</button>${seatInfoHtml(seatCur)}</div>`;
   }
   const e = v => opEsc(v || '');
@@ -4395,16 +4395,16 @@ function renderSeat(msg) {
   box.querySelectorAll('textarea.stt').forEach(seatTxAuto);
   box.querySelectorAll('table.seatl textarea').forEach(seatTekAuto);
 }
-// 「8回」「9回」（2026-12-10-6。⑧と同じ）：その日の表の bot.n。選んでいないときは、時刻の行が9行以上なら9回、ほかは8回
+// 「7回」「8回」「9回」（2026-12-10-6。7回は 2026-12-12-3〜）：その日の表の bot.n。選んでいないときは、時刻の行が9行以上なら9回、ほかは8回
 function seatCount(p) {
   const n = Number(p && p.bot && p.bot.n);
-  if (n === 8 || n === 9) return n;
+  if (n === 7 || n === 8 || n === 9) return n;  // 7回は 2026-12-12-3 から（利用者の希望）
   const full = ((p && p.rows) || []).filter(x => x && (String(x.t || '').trim() || x.c)).length;
   return full >= 9 ? 9 : 8;
 }
 // 選ぶとその日の表（seat_days）に入れる。その日の表が無いときは、今出している表を写してその日の表を作る（直せる人だけ）
 async function seatSetCount(n) {
-  if (n !== 8 && n !== 9 || !currentMember) return;
+  if (n !== 7 && n !== 8 && n !== 9 || !currentMember) return;
   const [, m, d] = seatCur.split('-').map(Number), list = (seatTables && seatTables[m]) || [], i = seatFind(list, d);
   const rec = seatDayRec[seatCur], src = rec || seatDefFor(m, i) || (i >= 0 ? list[i] : null); if (!src) return;
   if (rec && rec.bot && Number(rec.bot.n) === n) return;
