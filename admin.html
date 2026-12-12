@@ -640,6 +640,9 @@
   .seat-cnt-adm { display: inline-flex; gap: 4px; margin-left: auto; } .seat-cnt-adm button { border: 1px solid #c9ced8; background: #fff; border-radius: 6px; padding: 3px 10px; font-size: 13px; color: var(--text-muted); cursor: pointer; } .seat-cnt-adm button.on { background: #1a4fd6; border-color: #1a4fd6; color: #fff; font-weight: 700; }  /* 「8回」「9回」（2026-12-10-9） */
   .seatv table.seat.ed textarea.stt[rows="2"], #seat-adm textarea.stt[rows="2"] { font-size: 10.5px !important; line-height: 1.05 !important; padding: 1px 0 !important; }  /* 2行・3行のときは字を小さく（2026-12-10-6） */
   .seatv table.seat.ed textarea.stt[rows="4"], #seat-adm textarea.stt[rows="4"], .seatv table.seat.ed textarea.stt[rows="5"], #seat-adm textarea.stt[rows="5"], .seatv table.seat.ed textarea.stt[rows="6"], #seat-adm textarea.stt[rows="6"] { font-size: 7px !important; line-height: 1 !important; padding: 0 !important; }
+  /* 時間の欄の幅は字の大きさに関係なく同じ（2026-12-12-5。利用者の希望）。幅を em で決めていたため、2行・3行で字を小さくすると欄も細くなり、
+     「前半下り」など1行4文字が切れていた。約52px に固定して、1行に4文字が収まるようにする */
+  .seatv table.seat.ed textarea.stt[rows], #seat-adm textarea.stt[rows] { width: 52px !important; min-width: 52px; box-sizing: border-box; }
   .seatv table.seat.ed textarea.stt[rows="3"], #seat-adm textarea.stt[rows="3"] { font-size: 8.5px !important; line-height: 1.02 !important; padding: 0 !important; }
   .seatv table.seat.ed textarea.stt, #seat-adm textarea.stt { white-space: pre; overflow-wrap: normal; display: block; margin: 0 auto; width: 3.6em; font-size: 14px; text-align: center; padding: 2px 1px; color: #1a4fd6; font-weight: 700; border: 1px solid #d9dde3; border-radius: 5px; resize: none; overflow: hidden; line-height: 1.15; font-family: inherit; min-height: 0; box-shadow: none; box-sizing: border-box; letter-spacing: 0; }
   .seatv table.seat.ed button.so { width: 1.6em; height: 1.6em; border-radius: 50%; border: 1.5px dashed #c9ced8; background: #fff; font: inherit; color: #222; padding: 0; cursor: pointer; }
@@ -8599,7 +8602,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-4';
+const APP_FILE_VERSION = '2026-12-12-5';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
