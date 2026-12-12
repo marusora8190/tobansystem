@@ -8578,7 +8578,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-2';
+const APP_FILE_VERSION = '2026-12-12-3';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8823,7 +8823,8 @@ function seatAdmDraw(msgHtml) {
     else note = 'この期間はまだ当番日の記録がありません。この表がサンプルとして出ています。';
     h += `<div style="font-size:12.5px;color:var(--text-muted);margin:-2px 0 8px;line-height:1.5">${note}</div>`; }  // 日の数字の欄は 2026-12-09-20 で外した（うっかり変えないため）
   let body = '';
-  for (let r = 0; r < Math.max(15, (p.rows || []).length); r++) {
+  // 行の数は回数×2（7回なら14行）。以前は少なくとも15行出していたため、7回でも15行出ていた（2026-12-12-3）
+  for (let r = 0; r < Math.max(cntA * 2, (p.rows || []).length); r++) {
     const row = (p.rows || [])[r] || { t: '', c: '' };
     body += `<tr><td class="stm"><textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" placeholder="：" oninput="seatAdmSet(${r},'t',this.value)" onblur="seatTxFix(this)">${seatAdmEsc(seatTx2(row.t))}</textarea></td>` + SEAT_PLACES_ADM.map((pl, pi) =>
       `<td class="spl">${pl[0]}</td><td class="sop"><button type="button" class="so${row.c === pi + '-0' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-0')">${pl[1]}</button><span class="sd">・</span><button type="button" class="so${row.c === pi + '-1' ? ' on' : ''}" onclick="seatAdmC(${r},'${pi}-1')">${pl[2]}</button></td>`).join('') + '</tr>';
