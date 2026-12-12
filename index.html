@@ -1355,7 +1355,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-8';
+const APP_FILE_VERSION = '2026-12-12-9';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -2046,10 +2046,19 @@ async function loadMyDutyRankMap() {
 }
 
 let _dutyRankToastTimer = null;
-function showMyDutyRankToast(dateStr) {
+function showMyDutyRankToast(dateStr, cell) {
   const rank = myDutyRankMap[dateStr];
   const el = document.getElementById('duty-rank-toast');
   if (!el || !rank) return;
+  // 押した（カーソルを置いた）マスのすぐ下に出す（2026-12-12-9。利用者の知らせ：パソコンの大きな画面では画面のいちばん下に出て、
+  // 当番表から遠くて気づけなかった）。下に入らないときはマスの上に出す
+  if (cell && cell.getBoundingClientRect) {
+    const r = cell.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight;
+    const cx = Math.min(Math.max(r.left + r.width / 2, 120), (window.innerWidth || 400) - 120);
+    el.style.left = cx + 'px';
+    if (r.bottom + 56 < vh) { el.style.top = (r.bottom + 8) + 'px'; el.style.bottom = 'auto'; }
+    else { el.style.top = 'auto'; el.style.bottom = (vh - r.top + 8) + 'px'; }
+  } else { el.style.left = ''; el.style.top = ''; el.style.bottom = ''; }
   el.textContent = `この日の当番が通算${rank}回目です`;  // 「ここを押すと…」の字は 2026-12-11-3 で消した（利用者の希望。押すと開くのはそのまま）
   el.dataset.d = dateStr;
   el.onclick = () => { clearTimeout(_dutyRankToastTimer); el.classList.remove('show'); openSeat(el.dataset.d); };  // 押すとその日の着座場所控（2026-12-11-2。利用者の希望）
@@ -2065,10 +2074,10 @@ function showMyDutyRankToast(dateStr) {
 function attachDutyRankLongPress() {
   document.querySelectorAll('#roster-cal-body .day-cell.roster-cell.my-duty').forEach(cell => {
     cell.addEventListener('click', () => {
-      showMyDutyRankToast(cell.getAttribute('data-date'));
+      showMyDutyRankToast(cell.getAttribute('data-date'), cell);
     });
     cell.addEventListener('mouseenter', () => {
-      showMyDutyRankToast(cell.getAttribute('data-date'));
+      showMyDutyRankToast(cell.getAttribute('data-date'), cell);
     });
   });
 }
