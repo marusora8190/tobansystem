@@ -471,6 +471,9 @@
   #seat-bg table.seat td.stm .nc { color: var(--text-muted); font-weight: 400; }
   #seat-bg table.seat td.stm .tx { display: inline-block; line-height: 1.15; font-size: .8em; letter-spacing: -.03em; }
   #seat-bg table.seat td.stm .tx.l { font-size: calc(.8em - 2.7px); }
+  /* 見る画面で時間の欄に字（「かぐらづとめ後」など）があるときは、1行に4文字が読める大きさで入る幅にする（2026-12-12-5。利用者の希望。スマホで字が小さく切れていたため） */
+  #seat-bg table.seat.view.wt th.sdg { width: 4.6em; min-width: 4.6em; }
+  #seat-bg table.seat.view.wt td.stm { padding-left: 1px; padding-right: 1px; }
   #seat-bg table.seat td.spl { font-weight: 900; border-right: 0; padding: 1px 0 1px 2px; }
   #seat-bg table.seat td.sop { border-left: 0; padding-right: 1px; }
   #seat-bg table.seat .so { display: inline-block; width: 1.45em; height: 1.45em; line-height: calc(1.45em - 3px); border: 1.5px solid transparent; border-radius: 50%; text-align: center; }
@@ -1349,7 +1352,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-4';
+const APP_FILE_VERSION = '2026-12-12-5';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4194,6 +4197,8 @@ function seatEBlank(el){ const tr = el && el.closest && el.closest('tr'); if (!t
 
 function seatTxLines(t) { return seatTx2(t).split('\n').map(x => opEsc(x)).join('<br>'); }
 // 字の大きさ：いちばん長い行の字の数と行の数に合わせて小さくする（2026-12-10。利用者の希望）
+// 見る画面（2026-12-12-5）：1行4文字・3行までは .tx の大きさのまま（時間の列を広げてある）。それより長いときだけ小さくする
+function seatTxStV(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => [...x].length)), n = L.length; if (w <= 4 && n <= 3) return ''; const em = Math.max(.34, Math.min(.8, 3.2 / w, 2.4 / n)); return ` style="font-size:${em.toFixed(3)}em"`; }
 function seatTxSt(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => [...x].length)), n = L.length; if (n === 1 && w <= 3) return ''; const em = Math.max(.34, Math.min(.8, 1.9 / Math.max(w, 2.4), 1.9 / Math.max(n, 2.4))); return ` style="font-size:${em.toFixed(3)}em"`; }
 async function openSeat(want) {  // want：その日の表を出す（通算回数の知らせを押したとき。2026-12-11-2）
   if (!currentMember) return;
@@ -4325,7 +4330,7 @@ function renderSeat(msg) {
     const hide = !ed && !t && !row.c;
     if (e1 && hide) { body += `<tr class="e1b"><td class="stm"></td>${SEAT_PLACES.map(() => '<td class="spl"></td><td class="sop"></td>').join('')}</tr>`; continue; }
     const tm = ed ? `<textarea class="stt" data-r="${r}" rows="${seatTx2(row.t).split('\n').length}" oninput="seatSetT(${r},this.value)" onblur="seatTxFix(this)">${opEsc(seatTx2(row.t))}</textarea>`
-      : !t ? (e1 ? '' : '<span class="nc">：</span>') : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx"${seatTxSt(t)}>${seatTxLines(t)}</span>`;
+      : !t ? (e1 ? '' : '<span class="nc">：</span>') : /^\d{1,2}:\d{2}$/.test(t) ? opEsc(t) : `<span class="tx"${ed ? seatTxSt(t) : seatTxStV(t)}>${seatTxLines(t)}</span>`;
     const so = (pi, oi, nm) => ed ? `<button type="button" class="so${row.c === pi + '-' + oi ? ' on' : ''}" onclick="seatSetC(${r},'${pi}-${oi}')">${nm}</button>`
       : `<span class="so${row.c === pi + '-' + oi ? ' on' : ''}">${nm}</span>`;
     body += `<tr${hide ? ' class="semp"' : (ed && !t && !row.c) ? ' class="eblank"' : ''}><td${rs} class="stm">${tm}</td>` + SEAT_PLACES.map((pl, pi) => {
@@ -4380,7 +4385,7 @@ function renderSeat(msg) {
       return `<tr><td class="lt" rowspan="2">${tt}</td><td class="lp${pc.red ? ' red' : ''}" rowspan="2">${pc.h}</td><td class="lm lm0">${mm(0)}</td></tr><tr><td class="lm lm1">${mm(1)}</td></tr>`;
     }).join('') + `</tbody></table>`;
   } else
-  h += `<table class="seat${ed ? ' ed' : ' view'}${e1 ? ' e1' : ''}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  h += `<table class="seat${ed ? ' ed' : ' view'}${e1 ? ' e1' : ''}${(!ed && (p.rows || []).some(x => { const v = String((x && x.t) || '').trim(); return v && !/^\d{1,2}:\d{2}$/.test(v); })) ? ' wt' : ''}"><thead><tr><th class="sdg"><span class="a">場所</span><span class="b">時間</span></th>${SEAT_PLACES.map(pl => `<th colspan="2"${pl[0] === '南' ? ' class="shred"' : ''}><span class="shd">${pl[0]}</span><span class="shr">礼拝場</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
   h += `<table class="seatb${ed ? ' ed' : ''}"><tbody>
       <tr><th>朝　勤</th><td colspan="2">${e(asa)}</td><th>夕　勤</th><td colspan="2">${e(yu)}</td></tr>
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
