@@ -670,6 +670,23 @@
   #seat-adm .sa-ari th { background: #f4f5fb; cursor: pointer; }
   #seat-adm .sa-ari .y { color: #1d7a3a; font-weight: 700; }
   #seat-adm .sa-ari .n { color: #b3261e; font-weight: 700; }
+  /* 右の1年分の一覧（2026-12-12-4） */
+  .seat-tpl-wrap { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .seat-tpl-wrap > .seatv { flex: 0 0 440px; max-width: 100%; }
+  .seat-ari-side { flex: 1 1 520px; min-width: 0; font-size: 13px; }
+  .seat-ari-side .ttl { font-weight: 700; color: var(--accent-dark); font-size: 15px; margin-bottom: 4px; }
+  .seat-ari-side .nt { color: var(--text-muted); font-size: 12px; margin-bottom: 8px; line-height: 1.5; }
+  .seat-ari-side .wrap { overflow-x: auto; }
+  .seat-ari-side table { border-collapse: collapse; width: 100%; }
+  .seat-ari-side th, .seat-ari-side td { border: 1px solid #c9ced8; padding: 4px 8px; white-space: nowrap; vertical-align: top; }
+  .seat-ari-side th { background: #f4f5fb; cursor: pointer; width: 3.2em; text-align: center; vertical-align: middle; }
+  .seat-ari-side td { cursor: pointer; }
+  .seat-ari-side td:hover { background: #f7f6fd; }
+  .seat-ari-side tr.cur th { background: var(--accent-dark); color: #fff; }
+  .seat-ari-side td.cur { outline: 2px solid var(--accent); outline-offset: -2px; background: #ebe8f8; }
+  .seat-ari-side .y { color: #1d7a3a; font-weight: 700; background: #e3f4e8; border-radius: 8px; padding: 0 5px; font-size: 11px; }
+  .seat-ari-side .n { color: #b3261e; font-weight: 700; background: #fde8e6; border-radius: 8px; padding: 0 5px; font-size: 11px; }
+  .seat-ari-side .tm { color: var(--text-muted); font-size: 11.5px; line-height: 1.4; margin-top: 2px; }
   #seat-adm .sa-ari td { vertical-align: top; }
   #seat-adm .sa-ari .tm { font-size: 12px; color: #1a4fd6; font-weight: 700; line-height: 1.35; margin-top: 2px; }
   #seat-adm .sa-ari > div[style] + table { display: block; overflow-x: auto; max-width: 100%; }
@@ -1361,11 +1378,15 @@
       <div class="card seatv"><div id="seat-day">読み込み中...</div></div>
       <!-- 「その日だけの表がある日」の欄は 2026-12-11-2 で外した（利用者の希望。上の表で日を選んで「サンプルの表に戻す」で同じことができる。動かす関数は欄が無いと何もしない） -->
       <!-- ひな形とサンプルを1つ（サンプル）にまとめた（2026-12-10-14。利用者の希望）。右のサンプル欄は外した -->
+      <!-- 右の空いた所に、1年分のサンプルの有り無しの一覧（2026-12-12-4。利用者の希望）。画面が狭いときは下に回る -->
+      <div class="seat-tpl-wrap">
       <div class="card seatv">
         <details class="seat-tpl"><summary>📋 サンプルの表を直す（月・期間ごと）</summary>
           <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">その日だけの表が無い日に出る表です。その期間の当番日に誰かが表を直すと、いちばん新しい記録が自動でサンプルになります。ここで直して「保存する」を押すと、その中身がサンプルになります。⑧青木手帳の「座」にも自動で写ります。</div>
           <div id="seat-adm">読み込み中...</div>
         </details>
+      </div>
+      <div class="card seat-ari-side" id="seat-ari-side"></div>
       </div>
     </div>
 
@@ -8578,7 +8599,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-3';
+const APP_FILE_VERSION = '2026-12-12-4';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -8806,7 +8827,9 @@ function seatAdmDraw(msgHtml) {
   let h = `<div class="sa-top"><select onchange="seatAdmMonth(this.value)" style="width:auto">${Array.from({length: 12}, (_, k) => `<option value="${k + 1}"${k + 1 === seatAdm.m ? ' selected' : ''}>${k + 1}月</option>`).join('')}</select>${seatAdm.dirty ? '<span style="color:#b3261e;font-size:13px">まだ保存していません</span>' : ''}</div>`;
   // サンプルの有り無し（2026-12-10-15。利用者の希望）：期間のボタンに「有」「無」、上に1年分の一覧
   const ka = (mm, q) => !!seatAdmKeepFor(mm, q);
-  h = `<details class="sa-ari"${seatAdm.ariOpen ? ' open' : ''} ontoggle="seatAdm.ariOpen=this.open"><summary>サンプルの有り無し（1年分）</summary><div style="color:var(--text-muted);margin-top:4px">有＝当番日の記録か管理者が保存したサンプルがある　無＝まだ無い（直す欄の表が出ます）。月を押すとその月に移ります。</div><table><tbody>${Array.from({length: 12}, (_, k) => k + 1).map(mm => {
+  seatAdmSide(ka);
+  // 右の一覧（#seat-ari-side）があるときは、上の「サンプルの有り無し（1年分）」は出さない（2026-12-12-4）
+  if (!document.getElementById('seat-ari-side')) h = `<details class="sa-ari"${seatAdm.ariOpen ? ' open' : ''} ontoggle="seatAdm.ariOpen=this.open"><summary>サンプルの有り無し（1年分）</summary><div style="color:var(--text-muted);margin-top:4px">有＝当番日の記録か管理者が保存したサンプルがある　無＝まだ無い（直す欄の表が出ます）。月を押すとその月に移ります。</div><table><tbody>${Array.from({length: 12}, (_, k) => k + 1).map(mm => {
     const ps = (mm === seatAdm.m ? seatAdm.draft : seatAdm.data[mm]) || [];
     return `<tr><th onclick="seatAdmMonth(${mm})">${mm}月</th>${ps.map(q => { const y = ka(mm, q), lb = q.nm ? `${q.nm}（${q.f}日）` : q.f === q.t ? q.f + '日' : (q.t <= 15 ? '前半' : q.f >= 16 ? '後半' : q.f + '〜' + q.t + '日'); const kp = seatAdmKeepFor(mm, q), bb = (kp && kp.data && kp.data.bot) || q.bot || {};  // 撤饌・お掃除の時刻（2026-12-10-16。利用者の希望。サンプルが無い期間は直す欄の表の時刻）
       return `<td>${lb} <span class="${y ? 'y' : 'n'}">${y ? '有' : '無'}</span><div class="tm">撤饌 ${seatAdmEsc(bb.tes || '—')}<br>お掃除 ${seatAdmEsc(bb.sou || '—')}</div></td>`; }).join('')}</tr>`;
@@ -8843,6 +8866,24 @@ function seatAdmDraw(msgHtml) {
       <tr><th>朝のお掃除</th><td colspan="2"><input type="text" class="stb" data-b="asasoM" value="${seatAdmEsc(String(b.asasoM || '').trim() || seatAdmAsaso(asa))}" data-auto="${seatAdmEsc(seatAdmAsaso(asa))}" placeholder="自動" oninput="seatAdmBot('asasoM',this.value)"></td><th>献　饌</th><td colspan="2" class="auto">${ken || '—'}</td></tr>
     </tbody></table></div>`;
   el.dataset.k = (p ? seatAdm.m + '-' + seatAdm.i : ''); el.innerHTML = h + seatAdmTools(p) + `<div id="seat-adm-msg" style="margin-top:8px">${msgHtml || ''}</div>`; el.querySelectorAll('textarea.stt').forEach(seatTxAuto);
+}
+// 右の空いた所の「サンプルの有り無し（1年分）」の一覧（2026-12-12-4。利用者の希望）。
+// 月ごとに期間を並べ、「有」「無」と撤饌・お掃除の時刻を出す。月を押すとその月、期間を押すとその期間を開く。今開いている月・期間に色を付ける
+function seatAdmSide(ka) {
+  const el = document.getElementById('seat-ari-side'); if (!el || !seatAdm.data) return;
+  const lbf = q => q.nm ? `${q.nm}（${q.f}日）` : q.f === q.t ? q.f + '日' : (q.t <= 15 ? `前半（${q.f}〜${q.t}日）` : q.f >= 16 ? `後半（${q.f}日〜）` : q.f + '〜' + q.t + '日');
+  let nY = 0, nN = 0;
+  const rows = Array.from({length: 12}, (_, k) => k + 1).map(mm => {
+    const ps = (mm === seatAdm.m ? seatAdm.draft : seatAdm.data[mm]) || [];
+    return `<tr class="${mm === seatAdm.m ? 'cur' : ''}"><th onclick="seatAdmMonth(${mm})">${mm}月</th>${ps.map((q, k) => { const y = ka(mm, q); if (y) nY++; else nN++; const kp = seatAdmKeepFor(mm, q), bb = (kp && kp.data && kp.data.bot) || q.bot || {};
+      return `<td class="${mm === seatAdm.m && k === seatAdm.i ? 'cur' : ''}" onclick="seatAdmGo(${mm},${k})">${seatAdmEsc(lbf(q))} <span class="${y ? 'y' : 'n'}">${y ? '有' : '無'}</span><div class="tm">撤饌 ${seatAdmEsc(bb.tes || '—')}　お掃除 ${seatAdmEsc(bb.sou || '—')}</div></td>`; }).join('') || '<td style="color:var(--text-muted)">期間がありません</td>'}</tr>`;
+  }).join('');
+  el.innerHTML = `<div class="ttl">サンプルの有り無し（1年分）</div><div class="nt">有＝当番日の記録か管理者が保存したサンプルがある（${nY}）　無＝まだ無い（${nN}）。月を押すとその月、期間を押すとその期間を左に開きます。</div><div class="wrap"><table><tbody>${rows}</tbody></table></div>`;
+}
+function seatAdmGo(mm, k) {
+  if (mm !== seatAdm.m) { seatAdmMonth(mm); if (seatAdm.m !== mm) return; }
+  const det = document.querySelector('#page-seat details.seat-tpl'); if (det && !det.open) det.open = true;
+  seatAdmPer(k);
 }
 function seatAdmTools(p) {
   const opts = [];
