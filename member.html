@@ -1315,6 +1315,10 @@ function doLogout() {
   // 前の人の当番表（前の人の当番日の色・通算回数）が出ていた。ログアウトでいつも「支障日入力」に戻し、前の人の中身を消す
   switchTab('input');
   { const rb = document.getElementById('roster-cal-body'); if (rb) rb.innerHTML = ''; }
+  // 2026-12-12-2（利用者の知らせ）：上で当番表の中身を消したのに「読み込み済み」の印が残っていたため、
+  // 次にログインして「当番表」を開くと、曜日だけでマス目が空の当番表が出ていた（◀▶を押すと直った）。
+  // 印も戻して、次に開いたときに読み直す
+  rosterLoadedOnce = false;
   myDutyRankMap = {};
   { const tt = document.getElementById('duty-rank-toast'); if (tt) tt.classList.remove('show'); }
   { const sbg = document.getElementById('seat-bg'); if (sbg && !sbg.classList.contains('hidden')) { seatEdit = false; seatDraft = null; sbg.classList.add('hidden'); opMenuLockUpdate(); } }
@@ -1345,7 +1349,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-1';
+const APP_FILE_VERSION = '2026-12-12-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -1771,7 +1775,8 @@ function switchTab(tab) {
   opActiveTab = (tab === 'opstatus' || tab === 'opdays' || tab === 'opannual' || opxTabList().includes(tab)) ? tab : null;
   if (tab === 'roster') {
     // データの再取得は初回のみ。ただし文字サイズの再調整は毎回行う（画面回転などに対応するため）
-    if (!rosterLoadedOnce) {
+    // マス目が空のとき（ログアウトで消したあとなど）も読み直す（2026-12-12-2）
+    if (!rosterLoadedOnce || !document.querySelector('#roster-cal-body td')) {
       rosterLoadedOnce = true;
       renderRosterCalendar();
     } else {
