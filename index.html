@@ -1355,7 +1355,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-7';
+const APP_FILE_VERSION = '2026-12-12-8';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4190,10 +4190,10 @@ function seatFind(list, d) {
 }
 // 時刻の欄に字（「日供撤饌後」など）を入れたときは、1行目に2文字・2行目から3文字ずつに分けて出す（2026-12-10。利用者の希望）。時刻と3文字までの字は1行
 // 字を書いたとき、Enter で好きな所で改行できる（2026-12-10。利用者の希望）。改行があればそのまま、無ければ今までどおり2文字・3文字ずつに分ける
-function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, ''); if (r.includes('\n')) return r; const t = r; if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
+function seatTx2(v){ const r = String(v || '').replace(/\r/g, '').replace(/\n{2,}/g, '\n').replace(/^\n+|\n+$/g, ''); if (r.includes('\n')) return r; const t = r; if (!t || /^\d{1,2}:\d{2}$/.test(t) || [...t].length <= 3) return t; if (/^\d{1,2}:\d{2}.{1,2}$/.test(t)) return t;  /* 「7:25発」など時刻＋2文字までは1行（2026-12-12。利用者の希望） */ const a = [...t], o = [a.slice(0, 2).join('')]; for (let i = 2; i < a.length; i += 3) o.push(a.slice(i, i + 3).join('')); return o.join('\n'); }
 function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.value = v; seatTxAuto(el); }
 // 時間の欄（textarea.stt）は、書くたびに行の数と高さを字に合わせる（2026-12-10。改行やはみ出した字が隠れていたため）
-function seatTxAuto(el){ if (!el) return; el.rows = Math.max(1, String(el.value || '').split('\n').length); el.style.height = 'auto'; if (el.scrollHeight > el.clientHeight + 1) el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
+function seatTxAuto(el){ if (!el) return; el.rows = Math.max(1, String(el.value || '').split('\n').length); el.style.fontSize = (el.rows === 1 && seatVW(el.value) > 3.2) ? '11px' : '';  /* 「12:25発」など1行で長いときは字を小さく（2026-12-12） */ el.style.height = 'auto'; if (el.scrollHeight > el.clientHeight + 1) el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
 document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stt')) { seatTxAuto(e.target); seatEBlank(e.target); } });
 // 内容修正の画面でも、時刻も〇も無い行は空行に見せる（場所の字と「南・北」を隠す。2026-12-11。利用者の希望）。時刻を書くとその場で出る
 function seatEBlank(el){ const tr = el && el.closest && el.closest('tr'); if (!tr) return; tr.classList.toggle('eblank', !String(el.value || '').trim() && !tr.querySelector('.so.on')); }
@@ -4201,7 +4201,9 @@ function seatEBlank(el){ const tr = el && el.closest && el.closest('tr'); if (!t
 function seatTxLines(t) { return seatTx2(t).split('\n').map(x => opEsc(x)).join('<br>'); }
 // 字の大きさ：いちばん長い行の字の数と行の数に合わせて小さくする（2026-12-10。利用者の希望）
 // 見る画面（2026-12-12-5）：1行4文字・3行までは .tx の大きさのまま（時間の列を広げてある）。それより長いときだけ小さくする
-function seatTxStV(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => [...x].length)), n = L.length; if (w <= 4 && n <= 3) return ''; const em = Math.max(.34, Math.min(.8, 3.2 / w, 2.4 / n)); return ` style="font-size:${em.toFixed(3)}em"`; }
+// 字の幅：半角（数字・「:」）は0.55文字分として数える（2026-12-12。「12:25発」を1行に入れるため）
+function seatVW(x) { return [...String(x || '')].reduce((a, c) => a + (c.charCodeAt(0) < 0x80 ? .55 : 1), 0); }
+function seatTxStV(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => seatVW(x))), n = L.length; if (w <= 4 && n <= 3) return ''; const em = Math.max(.34, Math.min(.8, 3.2 / w, 2.4 / n)); return ` style="font-size:${em.toFixed(3)}em"`; }
 function seatTxSt(t) { const L = seatTx2(t).split('\n'), w = Math.max(...L.map(x => [...x].length)), n = L.length; if (n === 1 && w <= 3) return ''; const em = Math.max(.34, Math.min(.8, 1.9 / Math.max(w, 2.4), 1.9 / Math.max(n, 2.4))); return ` style="font-size:${em.toFixed(3)}em"`; }
 async function openSeat(want) {  // want：その日の表を出す（通算回数の知らせを押したとき。2026-12-11-2）
   if (!currentMember) return;
