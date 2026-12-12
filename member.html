@@ -1352,7 +1352,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-5';
+const APP_FILE_VERSION = '2026-12-12-6';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4363,10 +4363,12 @@ function renderSeat(msg) {
   if (ed) {
     h = `<div class="seat-nav"><div class="seat-date">${dateTx}</div><span class="seat-tag">直しています</span></div>`;
   } else {
+    // 「内容修正」は「表示○」の右横に（2026-12-12-6。利用者の希望。それまでは日付の行の「7回」の左にあった）
     h = `<div class="seat-r1"><span class="seat-date">${dateTx}</span><div class="seat-t2">` +
-      (canEdit ? `<button type="button" class="seat-ab" onclick="seatStartEdit()">内容修正</button>` : '') +
       `<span class="seat-cnt">${[7, 8, 9].map(n => `<button type="button" class="${cnt === n ? 'on' : ''}"${canEdit ? ` onclick="seatSetCount(${n})"` : ' disabled'}>${n}回</button>`).join('')}</span></div></div>` +
-      `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">表示${seatMode}</button>${seatInfoHtml(seatCur)}</div>`;
+      `<div class="seat-r2"><button type="button" class="seat-ab" onclick="seatToggleOnly()">表示${seatMode}</button>` +
+      (canEdit ? `<button type="button" class="seat-ab" onclick="seatStartEdit()">内容修正</button>` : '') +
+      `${seatInfoHtml(seatCur)}</div>`;
   }
   const e = v => opEsc(v || '');
   const bf = k => ed ? `<input type="text" class="stb" data-b="${k}" value="${e(b[k])}" oninput="seatSetB('${k}',this.value)">` : e(b[k]);
