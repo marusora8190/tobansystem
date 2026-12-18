@@ -1000,7 +1000,7 @@
           <button class="btn btn-sm" onclick="setUnavailNextMonth('u-summary-month');onUnavailMonthChange()" title="今日から見た翌月にします">翌月</button>
           <button class="btn btn-sm" onclick="onUnavailMonthChange()">更新</button>
         </div>
-        <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.4">支障日が登録されている詰員の「確認」ボタンを押すと、その詰員の当月の支障日が「確認済み」になり、詰員本人の画面にも確認済みと表示されます。12月は、カレンダーと同じく翌年1月4日までの分を数え、確認します。</p>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.4">支障日が登録されている詰員の「確認」ボタンを押すと、その詰員の当月の支障日が「確認済み」になり、詰員本人の画面にも確認済みと表示されます。12月は、カレンダーと同じく翌年1月4日までの分を数え、確認します。「確認」を押し忘れても、その月の当番表を「決定」したとき（決定の予約で自動で決定されたときも）に、その月の未確認の支障日は自動で「確認済み」になります。</p>
         <div id="unavail-summary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px"></div>
         <div id="unavail-confirm-msg" style="margin-top:8px"></div>
       </div>
@@ -1657,7 +1657,7 @@
         <div class="sys-step">STEP 1　詰員がmember.htmlの「支障日入力」タブで、当番に入れない日を選ぶ</div>
         <div class="sys-step-desc">日付をタップして選択し、「支障日を申請する」ボタンを押します。申請内容はSupabaseの「unavailable_dates」に保存されます。</div>
         <div class="sys-step">STEP 2　当番表作成者がadmin.htmlで、申請された支障日を確認する</div>
-        <div class="sys-step-desc">申請は月ごとの一覧で確認でき、確認済みにすることもできます。</div>
+        <div class="sys-step-desc">申請は月ごとの一覧で確認でき、確認済みにすることもできます。「確認」を押し忘れても、その月の当番表を「決定」したとき（「⏰ 決定の予約」で自動で決定されたとき、担当者が member.html で決定したときも）に、その月の未確認の支障日は自動で「確認済み」になります（2026年12月18日〜。Supabaseの「roster_decisions」に決定が入ったときの仕組み）。</div>
         <div class="sys-step">STEP 3　当番表作成者が、その支障日を避けて当番を割り当て直す</div>
       </div>
 
@@ -1969,6 +1969,7 @@
             <ol>
               <li>「登録状況・確認」欄で対象月を選ぶと、詰員ごとの支障日登録状況が表示されます。年月の欄の横の「◀」「▶」で1か月前・後へ、「翌月」で今日から見た翌月へすぐ切り替えられます。</li>
               <li>「確認」ボタンを押すと、その詰員の当月の支障日が「確認済み」になり、詰員本人のmember.html画面にも確認済みと表示されます。</li>
+              <li>「確認」を押し忘れても、その月の当番表を「決定」したとき（「⏰ 決定の予約」で自動で決定されたときも）に、その月のまだ確認していない支障日はすべて自動で「確認済み」になります。12月は翌年1月4日までの分です。</li>
             </ol>
             <p>支障日の追加：</p>
             <ol>
@@ -8616,7 +8617,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-14-2';
+const APP_FILE_VERSION = '2026-12-18-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
