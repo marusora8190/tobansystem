@@ -1658,6 +1658,7 @@
         <div class="sys-step-desc">日付をタップして選択し、「支障日を申請する」ボタンを押します。申請内容はSupabaseの「unavailable_dates」に保存されます。</div>
         <div class="sys-step">STEP 2　当番表作成者がadmin.htmlで、申請された支障日を確認する</div>
         <div class="sys-step-desc">申請は月ごとの一覧で確認でき、確認済みにすることもできます。「確認」を押し忘れても、その月の当番表を「決定」したとき（「⏰ 決定の予約」で自動で決定されたとき、担当者が member.html で決定したときも）に、その月の未確認の支障日は自動で「確認済み」になります（2026年12月18日〜。Supabaseの「roster_decisions」に決定が入ったときの仕組み）。</div>
+        <div class="sys-step-desc">現場確認の担当者は、ホーム画面に追加した member.html の担当者用の選択「📲 このスマホに支障日のお知らせ」で「お知らせを受け取る」を押すと、受付中の月に未確認の支障日申請の人が増えたときに、そのスマホ（iPhone は iOS 16.4 以上）へ通知が届きます（人数だけ。名前・日にちは出ません。2026年12月19日〜。登録は Supabase の「push_subscriptions」、送るのは Edge Function「toban-unavail-push」）。</div>
         <div class="sys-step">STEP 3　当番表作成者が、その支障日を避けて当番を割り当て直す</div>
       </div>
 
@@ -8617,7 +8618,7 @@ function handleCalTitleRightClick(event) {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-18-1';
+const APP_FILE_VERSION = '2026-12-19-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {

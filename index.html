@@ -974,8 +974,21 @@
       <button class="btn btn-primary" onclick="openOpView('opnye')">年末年始当番記録</button>
       <button class="btn btn-primary" onclick="openOpView('opfest')">祭典日当番者記録</button>
       <button class="btn btn-primary" onclick="openOpView('opsel')">現場確認の担当者の選任</button>
+      <button class="btn btn-primary" onclick="openPushPanel()">📲 このスマホに支障日のお知らせ</button>
       <button class="btn btn-primary" onclick="openOpOther()">その他</button>
       <button class="btn" style="margin-bottom:0" onclick="closeOpMenu()">閉じる</button>
+    </div>
+  </div>
+
+  <!-- 現場確認の担当者専用：このスマホ（iPhone）に支障日申請のお知らせ（通知）を出す（2026年12月19日〜）。
+       ホーム画面に追加したこのページから開いたときだけ使える。通知を送るのは Supabase の toban-unavail-push -->
+  <div id="op-push-bg" class="op-menu-bg hidden" onclick="if(event.target===this)closePushPanel()">
+    <div class="op-menu">
+      <div class="op-menu-title">このスマホに支障日のお知らせ</div>
+      <div id="push-status" style="font-size:14px;line-height:1.6;margin:4px 2px 12px;white-space:pre-wrap"></div>
+      <button id="push-on" class="btn btn-primary hidden" onclick="pushTurnOn()">お知らせを受け取る</button>
+      <button id="push-off" class="btn hidden" onclick="pushTurnOff()">受け取りをやめる</button>
+      <button class="btn" style="margin-bottom:0" onclick="closePushPanel()">閉じる</button>
     </div>
   </div>
 
@@ -1303,7 +1316,7 @@ async function enterAsMember(member, token) {
   rosterMonth = today.getMonth() + 1;
   await renderCalendar();
   // 現場確認の担当者は、電波のあるうちに出欠確認の内容をこのスマホに控え、未送信の記録があれば送る
-  if (member.is_checkin_operator) { chkPrefetch(); flushCheckinQueue(); }
+  if (member.is_checkin_operator) { chkPrefetch(); flushCheckinQueue(); pushOnLogin(); }
   updateAppTitleTappable();
 }
 
@@ -1355,7 +1368,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-12-10';
+const APP_FILE_VERSION = '2026-12-19-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -2691,7 +2704,7 @@ function onAppTitleTap() {
 }
 // 選択の画面・「その他」を出しているあいだは、後ろの画面が動かないようにする（2026年11月10日〜）
 function opMenuLockUpdate() {
-  const open = ['op-menu-bg', 'op-other-bg', 'opcal-edit-bg'].some(id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); });
+  const open = ['op-menu-bg', 'op-other-bg', 'opcal-edit-bg', 'op-push-bg'].some(id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); });
   document.body.classList.toggle('op-menu-open', open);
 }
 // 選択の「出欠確認」：行事の出欠確認を開く（2026年11月4日〜。電波の無い場所でも開ける。
@@ -2747,6 +2760,118 @@ function closeOpMenu() {
   const bg = document.getElementById('op-menu-bg');
   if (bg) bg.classList.add('hidden');
   opMenuLockUpdate();
+}
+
+// ===== 現場確認の担当者のスマホ（iPhone）に、支障日申請のお知らせ（通知）を出す（2026年12月19日〜） =====
+// ・iPhone は「ホーム画面に追加」したこのページから開いたときだけ通知を受け取れる（iOS 16.4 以上）
+// ・受け取ると決めたスマホを Supabase の push_subscriptions に登録（operator_save_push_sub。担当者だけ）
+// ・通知を送るのは Supabase の Edge Function「toban-unavail-push」（受付中の月に未確認の人が増えたとき）
+// ・受け取る仕組みは sw.js（通知を出す・アイコンに人数の印・押すとこのページを開く）
+const PUSH_VAPID_PUBLIC = 'BEviXRHfFNG1Q7QKlo4L2trUMRbs9XSoTHssXAJzy6CLy2ioun_NozxDkcwkEukAhxsCRqRNc7UIK-MSl4sa5YE';
+function pushIsStandalone() {
+  return window.navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+}
+function pushSupported() {
+  return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+}
+function pushKeyBytes(b64u) {
+  const s = b64u.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64u.length + 3) % 4);
+  const bin = atob(s); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+async function pushGetReg() {
+  const reg = await navigator.serviceWorker.register('sw.js');
+  await navigator.serviceWorker.ready;
+  return reg;
+}
+function pushShow(msg, mode) {
+  const st = document.getElementById('push-status');
+  if (st) st.textContent = msg;
+  const on = document.getElementById('push-on'), off = document.getElementById('push-off');
+  if (on) on.classList.toggle('hidden', mode !== 'off');
+  if (off) off.classList.toggle('hidden', mode !== 'on');
+}
+// ログインしたとき：ホーム画面のアイコンの人数の印を消す（このページを開いて確かめたので）
+function pushOnLogin() {
+  try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) {}
+  try { if (pushSupported() && pushIsStandalone()) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+function openPushPanel() {
+  closeOpMenu();
+  const bg = document.getElementById('op-push-bg');
+  bg.classList.remove('hidden');
+  opMenuLockUpdate();
+  pushRefreshStatus();
+}
+function closePushPanel() {
+  const bg = document.getElementById('op-push-bg');
+  if (bg) bg.classList.add('hidden');
+  opMenuLockUpdate();
+}
+async function pushRefreshStatus() {
+  if (!pushIsStandalone()) {
+    pushShow('このページを「ホーム画面に追加」して、ホーム画面のアイコンから開いたときだけ使えます。\n\n'
+      + '① Safari でこのページを開く\n② 下の共有ボタン（□に↑）→「ホーム画面に追加」\n'
+      + '③ ホーム画面にできた「支障日申請」のアイコンから開き、ログインナンバーでログイン\n'
+      + '④ 題名「支障日申請」を押して、この画面の「お知らせを受け取る」を押す', 'none');
+    return;
+  }
+  if (!pushSupported()) {
+    pushShow('このスマホでは通知を受け取れません。\niPhone は iOS 16.4 以上が必要です（設定 → 一般 → ソフトウェアアップデート）。', 'none');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    pushShow('通知が「許可しない」になっています。\niPhone の 設定 → 通知 →「支障日申請」で「通知を許可」をオンにしてから、もう一度この画面を開いてください。', 'none');
+    return;
+  }
+  try {
+    const reg = await pushGetReg();
+    const sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === 'granted') {
+      pushShow('✅ このスマホでお知らせを受け取っています。\n\n受付中の月に、まだ確認していない支障日申請の人が増えると通知が届きます（人数だけ。名前・日にちは出ません）。\nホーム画面のアイコンにも人数の印が出ます。', 'on');
+    } else {
+      pushShow('このスマホではまだ受け取っていません。\n「お知らせを受け取る」を押し、次に出る確かめで「許可」を押してください。', 'off');
+    }
+  } catch (e) {
+    pushShow('確かめられませんでした：' + (e && e.message ? e.message : e), 'off');
+  }
+}
+async function pushTurnOn() {
+  // iPhone では、押した直後に許可を聞かないと聞けないので、いちばん先に聞く
+  let perm;
+  try { perm = await Notification.requestPermission(); } catch (e) { perm = Notification.permission; }
+  if (perm !== 'granted') { pushRefreshStatus(); return; }
+  pushShow('登録しています…', 'none');
+  try {
+    const reg = await pushGetReg();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyBytes(PUSH_VAPID_PUBLIC) });
+    const j = sub.toJSON();
+    const r = await opCall(() => sbClient.rpc('operator_save_push_sub', {
+      p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent
+    }));
+    if (r.error) throw r.error;
+    pushShow('✅ 登録しました。\nまもなく「この iPhone で受け取れるようになりました」という通知が届きます。届かないときは、少し待ってからこの画面を開き直してください。', 'on');
+  } catch (e) {
+    pushShow('登録できませんでした：' + (e && e.message ? e.message : e) + '\n電波のある所で、もう一度押してください。', 'off');
+  }
+}
+async function pushTurnOff() {
+  pushShow('取り消しています…', 'none');
+  try {
+    const reg = await pushGetReg();
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      const r = await opCall(() => sbClient.rpc('operator_delete_push_sub', { p_endpoint: sub.endpoint }));
+      if (r.error) throw r.error;
+      await sub.unsubscribe();
+    }
+    try { if (navigator.clearAppBadge) await navigator.clearAppBadge(); } catch (e) {}
+    pushShow('このスマホでの受け取りをやめました。', 'off');
+  } catch (e) {
+    pushShow('取り消せませんでした：' + (e && e.message ? e.message : e), 'on');
+  }
 }
 function opDefaultMonth() {
   const d = new Date();
