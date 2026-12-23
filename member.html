@@ -1371,7 +1371,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-23-2';
+const APP_FILE_VERSION = '2026-12-23-3';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4463,6 +4463,10 @@ function renderSeat(msg) {
   // 表示1（2026-12-11-7。利用者の希望。⑧と同じ）：内容修正の画面と同じ形（行ごとに分け、場所の字と「南・北」を出し、〇を付けた所を塗る）。
   // 時刻も〇も無い行は何も出さない空行、時刻のマスの「：」も出さない
   const e1 = !ed && seatMode !== 2;
+  // 12月31日の「1/1」の行があるときは、いちばん下の時刻との間の空行を1行だけに（2026-12-23-3。利用者の希望）
+  if (e1 && p.bot && (String(p.bot.nyT || '').trim() || p.bot.nyC)) {
+    while (order.length > 1 && order[order.length - 1] === -1 && order[order.length - 2] === -1) order.pop();
+  }
   let body = '', prevFull = false;
   for (let k = 0; k < order.length; k++) {
     const r = order[k], row = (r >= 0 && (p.rows || [])[r]) || EMPTY, t = String(row.t || '').trim();
