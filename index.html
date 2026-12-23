@@ -480,7 +480,7 @@
   #seat-bg table.seat .so.on { border-color: #1a4fd6; color: #fff; font-weight: 900; background: #2b8ad6;  /* 文字は白、塗りは濃い水色（2026-12-09-26） */ }  /* 〇の中は水色（2026-12-09-9） */
   #seat-bg table.seat tr.semp td.spl, #seat-bg table.seat tr.semp td.sop, #seat-bg table.seat tr.semp .sd, #seat-bg table.seat tr.semp .so, #seat-bg table.seat tr.semp .nc { color: transparent; }
   #seat-bg table.seatb { margin-top: 6px; }
-#seat-bg .seat-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 8px 2px 0; font-size: 15px; font-weight: 700; color: #222; }  /* 翌日の日付とまなび（2026-12-23-1） */
+#seat-bg .seat-next { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 8px 2px 0; font-size: 15px; font-weight: 700; color: #222; }  /* 翌日の日付とまなび（2026-12-23-1） */
 #seat-bg .seat-next .k { font-size: 12px; font-weight: 400; margin-right: 4px; }
 #seat-bg .seat-next b { color: #1a4fd6; font-weight: 900; }
   /* 表示3：時間・場所・摘要の一覧（2026-12-11-4。利用者の希望） */
@@ -1371,7 +1371,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-23-3';
+const APP_FILE_VERSION = '2026-12-23-4';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
