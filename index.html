@@ -480,6 +480,9 @@
   #seat-bg table.seat .so.on { border-color: #1a4fd6; color: #fff; font-weight: 900; background: #2b8ad6;  /* 文字は白、塗りは濃い水色（2026-12-09-26） */ }  /* 〇の中は水色（2026-12-09-9） */
   #seat-bg table.seat tr.semp td.spl, #seat-bg table.seat tr.semp td.sop, #seat-bg table.seat tr.semp .sd, #seat-bg table.seat tr.semp .so, #seat-bg table.seat tr.semp .nc { color: transparent; }
   #seat-bg table.seatb { margin-top: 6px; }
+#seat-bg .seat-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 8px 2px 0; font-size: 15px; font-weight: 700; color: #222; }  /* 翌日の日付とまなび（2026-12-23-1） */
+#seat-bg .seat-next .k { font-size: 12px; font-weight: 400; margin-right: 4px; }
+#seat-bg .seat-next b { color: #1a4fd6; font-weight: 900; }
   /* 表示3：時間・場所・摘要の一覧（2026-12-11-4。利用者の希望） */
   #seat-bg table.seatl { border-collapse: collapse; width: 100%; font-size: 15px; border: 2px solid #4a4f58; table-layout: fixed; }
   #seat-bg table.seatl th { background: #f4f5f8; font-size: 13px; padding: 4px 2px; border: 1px solid #9aa0aa; }
@@ -1368,7 +1371,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-19-1';
+const APP_FILE_VERSION = '2026-12-23-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4532,6 +4535,7 @@ function renderSeat(msg) {
       <tr><th>撤　饌</th><td colspan="2">${bf('tes')}</td><th>お掃除</th><td colspan="2">${bf('sou')}</td></tr>
       <tr><th>朝のお掃除</th><td colspan="2">${ed ? `<input type="text" class="stb" data-b="asasoM" value="${e(String(b.asasoM || '').trim() || asoAuto)}" data-auto="${e(asoAuto)}" oninput="seatSetB('asasoM',this.value)">` : e(aso)}</td><th>献　饌</th><td colspan="2">${e(ken)}</td></tr>
     </tbody></table>`;
+  if (!ed) h += seatNextLine(seatCur);
   if (ed) {
     h += `<div class="seat-btns"><button type="button" onclick="seatCancel()">やめる</button><button type="button" class="pri" onclick="seatSave()">保存する</button>${rec ? '<button type="button" class="del" onclick="seatResetDay()">戻す</button>' : ''}</div>
       <div class="seat-note">場所は「南」「北」などの字を押すと〇が付きます（1つの時間に1つ。もう一度押すと外れます）。時間（「朝礼後」などの字も可）・下の欄も書けます。直した表はこの日だけのもので、ほかの日の表は変わりません。朝勤・夕勤・献饌・朝のお掃除の時刻は自動です。</div>`;
@@ -4542,6 +4546,15 @@ function renderSeat(msg) {
   seatFitSone(box);
   box.querySelectorAll('textarea.stt').forEach(seatTxAuto);
   box.querySelectorAll('table.seatl textarea').forEach(seatTekAuto);
+}
+// 下の表の下（2026-12-23-1。利用者の希望。⑧と同じ）：出している日の翌日の日付と、その日の「まなび」を左寄せで
+function seatNextLine(day) {
+  const [y, m, d] = day.split('-').map(Number), t = new Date(y, m - 1, d + 1), ty = t.getFullYear(), tm = t.getMonth() + 1, td = t.getDate();
+  const col = td >= 26 ? seatDaysIn(ty, tm) : (tm === 1 ? seatDaysIn(ty - 1, 12) : seatDaysIn(ty, tm - 1));
+  const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
+  const i = days.indexOf(td);
+  return `<div class="seat-next"><span>立教${ty - 1837}年${tm}月${td}日(${SEAT_WD[t.getDay()]})</span>` +
+    (i >= 0 ? `<span><span class="k">まなび</span><b>${seatRotLong(SEAT_ROT[i % 7])}</b></span>` : '') + `</div>`;
 }
 // 「7回」「8回」「9回」（2026-12-10-6。7回は 2026-12-12-3〜）：その日の表の bot.n。選んでいないときは、時刻の行が9行以上なら9回、ほかは8回
 function seatCount(p) {
