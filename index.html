@@ -1371,7 +1371,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-23-1';
+const APP_FILE_VERSION = '2026-12-23-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4272,6 +4272,8 @@ function seatInfoHtml(day) {
   // 油量は 2026-12-10-6 で出さないようにした（利用者の希望。青木さんにも出さない）。「お下り」の字は「襖閉」に（⑧と同じ）
   const ex = seatExtra || {};
   const [y, m, d] = day.split('-').map(Number), out = [];
+  // 毎年1月1日は「襖閉19:00」だけ（まなびは出さない。2026-12-23-2。利用者の希望。⑧と同じ）
+  if (m === 1 && d === 1) return '<div class="seat-info"><span class="si"><span class="k">襖閉</span><b>19:00</b></span></div>';
   const osa = (Array.isArray(ex.osagari) ? ex.osagari : []).filter(r => {
     if (Number(r.m) !== m) return false;
     const tt = String(r.d || '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[~～ー－-]/g, '〜'), n = tt.match(/\d+/g);
@@ -4550,6 +4552,7 @@ function renderSeat(msg) {
 // 下の表の下（2026-12-23-1。利用者の希望。⑧と同じ）：出している日の翌日の日付と、その日の「まなび」を左寄せで
 function seatNextLine(day) {
   const [y, m, d] = day.split('-').map(Number), t = new Date(y, m - 1, d + 1), ty = t.getFullYear(), tm = t.getMonth() + 1, td = t.getDate();
+  if (tm === 1 && td === 1) return '';  // 12月31日は何も出さない（毎年1月1日はまなびが無い。2026-12-23-2）
   const col = td >= 26 ? seatDaysIn(ty, tm) : (tm === 1 ? seatDaysIn(ty - 1, 12) : seatDaysIn(ty, tm - 1));
   const days = []; for (let x = 26; x <= col; x++) days.push(x); for (let x = 1; x <= 25; x++) days.push(x);
   const i = days.indexOf(td);
