@@ -1380,7 +1380,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-26-1';
+const APP_FILE_VERSION = '2026-12-26-2';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4357,7 +4357,9 @@ function seatPadWords(){
   return [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
 }
 function seatPadPut(v){ const el = seatPadCell(seatPad.r); if (!el) return seatPadClose(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); seatPadState(); }
-function seatPadState(){ const box = document.getElementById('stPad'); if (!box) return; const t = seatTime(box.querySelector('textarea').value); box.querySelectorAll('[data-min]').forEach(b => b.disabled = !t); }
+// 入力欄の字は上下も真ん中に（2026-12-26-2。利用者の希望）。字の高さを測って、上の余白を決める
+function seatPadMid(ta){ ta.style.paddingTop = ta.style.paddingBottom = '0px'; ta.style.height = '0px'; const h = ta.scrollHeight; ta.style.height = '96px'; ta.style.paddingTop = Math.max(0, (92 - h) / 2) + 'px'; }
+function seatPadState(){ const box = document.getElementById('stPad'); if (!box) return; seatPadMid(box.querySelector('textarea')); const t = seatTime(box.querySelector('textarea').value); box.querySelectorAll('[data-min]').forEach(b => b.disabled = !t); }
 // 前の行・次の行は、字の書いてある行だけを順に（空いた行は表の欄を直接押す）
 function seatPadNear(d){ const a = [...document.querySelectorAll('#seat-body textarea.stt')], i = a.indexOf(seatPadCell(seatPad.r)); for (let k = i + d; k >= 0 && k < a.length; k += d) if (a[k].value.trim()) return a[k]; return null; }
 function seatPadShow(el){
