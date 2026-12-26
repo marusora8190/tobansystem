@@ -547,6 +547,15 @@
   #seat-bg table.seat.view tbody td.sop { font-size: calc(1em + 2pt); text-align: center; vertical-align: middle; padding-left: 0 !important; padding-right: 0 !important; }
   #seat-bg table.seat.view tbody td.stm[rowspan] { height: 48px; vertical-align: middle; }
   #seat-bg table.seat.view tbody td.stm:not([rowspan]) { height: 26px; }
+  #stPad{position:fixed;left:0;right:0;top:0;height:100%;z-index:3100;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+#stPad .pbox{box-sizing:border-box;width:100%;max-width:430px;max-height:100%;overflow-y:auto;background:#fff;color:#222;border-radius:14px 14px 0 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+#stPad .ph{font-size:14px;font-weight:bold;margin-bottom:6px}
+#stPad textarea{box-sizing:border-box;width:100%;font:inherit;font-size:30px;font-weight:700;text-align:center;line-height:1.25;color:#1a4fd6;border:2px solid #1a4fd6;border-radius:8px;resize:none;padding:4px}
+#stPad .pr{display:flex;gap:8px;margin-top:8px} #stPad .pr button{flex:1}
+#stPad .pw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#stPad button{min-height:48px;font-size:18px;padding:4px 12px;border:1px solid #b9c0cc;border-radius:8px;background:#fff;color:#222}
+#stPad button:disabled{opacity:.35} #stPad button.ok{background:#1a4fd6;border-color:#1a4fd6;color:#fff;font-weight:bold}
+  #seat-bg table.seat.ed textarea.stt.padon { outline: 3px solid #e00000; }
   /* 表示1（2026-12-11-7）：場所の字も出す（見る画面ではふだん隠している）。〇の場所は内容修正の画面と同じ大きさ */
   #seat-bg table.seat.view.e1 tbody td.spl { font-size: inherit; padding: 1px 0 1px 3px !important; width: auto; }
   #seat-bg table.seat.view.e1 tbody td.sop { font-size: inherit; }
@@ -1371,7 +1380,7 @@ function doLogout() {
 // ※このファイルを直したときは、必ず APP_FILE_VERSION を新しい値に変えること（変えないと知らせが出ない）
 // 電波が無いときや読み込めないときは、何もしない（今までどおり使える）
 // =============================================
-const APP_FILE_VERSION = '2026-12-23-4';
+const APP_FILE_VERSION = '2026-12-26-1';
 let appVersionLocked = false;
 let appVersionLastCheck = 0;
 async function checkNewAppVersion() {
@@ -4334,6 +4343,61 @@ function seatTxFix(el){ const v = seatTx2(el.value); if (el.value !== v) el.valu
 // 時間の欄（textarea.stt）は、書くたびに行の数と高さを字に合わせる（2026-12-10。改行やはみ出した字が隠れていたため）
 function seatTxAuto(el){ if (!el) return; el.rows = Math.max(1, String(el.value || '').split('\n').length); el.style.fontSize = (el.rows === 1 && seatVW(el.value) > 3.2) ? '11px' : '';  /* 「12:25発」など1行で長いときは字を小さく（2026-12-12） */ el.style.height = 'auto'; if (el.scrollHeight > el.clientHeight + 1) el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
 document.addEventListener('input', e => { if (e.target && e.target.matches && e.target.matches('textarea.stt')) { seatTxAuto(e.target); seatEBlank(e.target); } });
+// 「内容修正」の時刻の欄を押すと、下に大きな入力欄を出す（2026-12-26-1。⑧と同じ）。字はそのまま表の欄に入る（保存は今までどおり「保存する」）
+let seatPad = null;  // { r: 行, org: 開いたときの字 }
+const seatPadCell = r => document.querySelector(`#seat-body textarea.stt[data-r="${r}"]`);
+// 自動で分けた改行は外して見せる（自分で入れた改行はそのまま）
+function seatPadText(v){ const j = String(v || '').replace(/\n/g, ''); return seatTx2(j) === v ? j : String(v || ''); }
+// よく使う言葉：表と記録にある「時刻でない字」を多い順に8つまで
+function seatPadWords(){
+  const n = new Map([['朝礼後', 1]]);
+  const add = p => ((p && p.rows) || []).forEach(x => { const w = String((x && x.t) || '').replace(/\n/g, '').trim(); if (w && !/^[:：]$/.test(w) && !seatTime(w)) n.set(w, (n.get(w) || 0) + 1); });
+  for (let m = 1; m <= 12; m++) ((seatTables && seatTables[m]) || []).forEach(add);
+  Object.values(seatDayRec || {}).forEach(add);
+  return [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+}
+function seatPadPut(v){ const el = seatPadCell(seatPad.r); if (!el) return seatPadClose(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); seatPadState(); }
+function seatPadState(){ const box = document.getElementById('stPad'); if (!box) return; const t = seatTime(box.querySelector('textarea').value); box.querySelectorAll('[data-min]').forEach(b => b.disabled = !t); }
+// 前の行・次の行は、字の書いてある行だけを順に（空いた行は表の欄を直接押す）
+function seatPadNear(d){ const a = [...document.querySelectorAll('#seat-body textarea.stt')], i = a.indexOf(seatPadCell(seatPad.r)); for (let k = i + d; k >= 0 && k < a.length; k += d) if (a[k].value.trim()) return a[k]; return null; }
+function seatPadShow(el){
+  seatPad = { r: el.dataset.r, org: el.value };
+  const box = document.getElementById('stPad'), ta = box.querySelector('textarea');
+  ta.value = seatPadText(el.value);
+  document.querySelectorAll('#seat-body textarea.stt').forEach(x => x.classList.toggle('padon', x === el));
+  box.querySelector('[data-go="-1"]').disabled = !seatPadNear(-1); box.querySelector('[data-go="1"]').disabled = !seatPadNear(1);
+  seatPadState();
+}
+function seatPadClose(){ const box = document.getElementById('stPad'); if (box) box.remove(); document.querySelectorAll('textarea.stt.padon').forEach(x => x.classList.remove('padon')); seatPad = null; }
+function seatPadOpen(el){
+  seatPadClose();
+  const box = document.createElement('div'); box.id = 'stPad';
+  box.innerHTML = `<div class="pbox"><div class="ph">時刻・言葉を直す</div><textarea rows="2" enterkeyhint="enter"></textarea>
+    <div class="pr"><button type="button" data-min="-5">−5分</button><button type="button" data-min="5">＋5分</button><button type="button" data-clr>消す</button></div>
+    <div class="pw">${seatPadWords().map(w => `<button type="button" data-w="${opEsc(w)}">${opEsc(w)}</button>`).join('')}</div>
+    <div class="pr"><button type="button" data-go="-1">◀ 前の行</button><button type="button" data-go="1">次の行 ▶</button></div>
+    <div class="pr"><button type="button" data-undo>元に戻す</button><button type="button" class="ok" data-ok>決定</button></div></div>`;
+  document.body.appendChild(box);
+  const ta = box.querySelector('textarea');
+  ta.addEventListener('input', () => seatPadPut(ta.value));
+  const done = () => { const c = seatPadCell(seatPad.r); if (c) seatTxFix(c); };
+  box.addEventListener('click', e => {
+    if (e.target === box){ done(); return seatPadClose(); }
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.min){ const t = seatTime(ta.value); if (!t) return; const [h, m] = t.split(':').map(Number), x = (h * 60 + m + Number(b.dataset.min) + 1440) % 1440; ta.value = `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; return seatPadPut(ta.value); }
+    if (b.dataset.w !== undefined){ ta.value = b.dataset.w; return seatPadPut(ta.value); }
+    if (b.hasAttribute('data-clr')){ ta.value = ''; seatPadPut(''); return ta.focus(); }
+    if (b.dataset.go){ done(); const n = seatPadNear(Number(b.dataset.go)); if (n){ ta.blur(); seatPadShow(n); } return; }
+    if (b.hasAttribute('data-undo')){ seatPadPut(seatPad.org); return seatPadClose(); }
+    if (b.hasAttribute('data-ok')){ done(); return seatPadClose(); }
+  });
+  seatPadShow(el);
+  seatPadFit();
+}
+// スマホの文字入力の板が出たときは、その上に乗せる
+function seatPadFit(){ const box = document.getElementById('stPad'), vv = window.visualViewport; if (!box || !vv) return; box.style.top = vv.offsetTop + 'px'; box.style.height = vv.height + 'px'; }
+if (window.visualViewport){ window.visualViewport.addEventListener('resize', seatPadFit); window.visualViewport.addEventListener('scroll', seatPadFit); }
+document.addEventListener('click', e => { const el = e.target && e.target.matches && e.target.matches('#seat-body textarea.stt') ? e.target : null; if (el && seatEdit){ el.blur(); seatPadOpen(el); } }, true);
 // 内容修正の画面でも、時刻も〇も無い行は空行に見せる（場所の字と「南・北」を隠す。2026-12-11。利用者の希望）。時刻を書くとその場で出る
 function seatEBlank(el){ const tr = el && el.closest && el.closest('tr'); if (!tr) return; tr.classList.toggle('eblank', !String(el.value || '').trim() && !tr.querySelector('.so.on')); }
 
